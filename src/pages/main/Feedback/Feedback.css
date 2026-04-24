@@ -1,0 +1,81 @@
+.feedback-page {
+	min-height: 100vh;
+	padding: 32px 24px 48px;
+	background: linear-gradient(180deg, #f8fafc 0%, #edf8ef 100%);
+}
+
+.feedback-card {
+	max-width: 780px;
+	margin: 0 auto;
+	padding: 36px;
+	background: #fff;
+	border: 1px solid rgba(45, 106, 79, 0.12);
+	border-radius: 24px;
+	box-shadow: 0 18px 50px rgba(27, 67, 50, 0.08);
+}
+
+.feedback-card h1 {
+	margin: 0;
+	color: #1b4332;
+	font-family: Inter, Poppins, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	font-size: clamp(2rem, 4vw, 3rem);
+	font-weight: 700;
+	line-height: 1.1;
+}
+
+.feedback-card p {
+	margin: 12px 0 0;
+	color: #374151;
+	font-size: 16px;
+	line-height: 1.7;
+}
+
+.feedback-form {
+	display: grid;
+	gap: 12px;
+	margin-top: 24px;
+}
+
+.feedback-form label {
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: #2d6a4f;
+}
+
+.feedback-form input,
+.feedback-form textarea {
+	width: 100%;
+	box-sizing: border-box;
+	border-radius: 14px;
+	border: 1px solid rgba(55, 65, 81, 0.2);
+	padding: 14px 16px;
+	font-size: 15px;
+	font-family: inherit;
+	color: #111827;
+	outline: none;
+}
+
+.feedback-form button {
+	justify-self: start;
+	margin-top: 8px;
+	border: none;
+	border-radius: 999px;
+	background: #1b4332;
+	color: #fff;
+	padding: 12px 18px;
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+@media (max-width: 540px) {
+	.feedback-page {
+		padding: 20px 16px 36px;
+	}
+
+	.feedback-card {
+		padding: 24px;
+	}
+}

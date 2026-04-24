@@ -1,0 +1,92 @@
+.services-page {
+	min-height: 100vh;
+	padding: 32px 24px 48px;
+	background: linear-gradient(180deg, #f8fafc 0%, #f1fbf4 100%);
+}
+
+.services-header,
+.services-grid {
+	max-width: 1120px;
+	margin: 0 auto;
+}
+
+.services-header {
+	display: grid;
+	gap: 12px;
+	max-width: 760px;
+	margin-bottom: 20px;
+}
+
+.services-header h1,
+.service-card h2 {
+	margin: 0;
+	color: #1b4332;
+	font-family: Inter, Poppins, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	font-weight: 700;
+	line-height: 1.1;
+}
+
+.services-header h1 {
+	font-size: clamp(2rem, 4vw, 3.1rem);
+}
+
+.services-header p,
+.service-card p {
+	margin: 0;
+	color: #374151;
+	font-size: 16px;
+	line-height: 1.7;
+}
+
+.services-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.service-card {
+	padding: 28px;
+	border-radius: 22px;
+	background: #fff;
+	border: 1px solid rgba(45, 106, 79, 0.12);
+	box-shadow: 0 16px 40px rgba(27, 67, 50, 0.08);
+}
+
+.service-index {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 42px;
+	height: 42px;
+	margin-bottom: 18px;
+	border-radius: 50%;
+	background: #d8f3dc;
+	color: #1b4332;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+}
+
+.service-card h2 {
+	font-size: 22px;
+}
+
+.service-card p {
+	margin-top: 10px;
+}
+
+@media (max-width: 900px) {
+	.services-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 540px) {
+	.services-page {
+		padding: 20px 16px 36px;
+	}
+
+	.service-card {
+		padding: 24px;
+	}
+}
