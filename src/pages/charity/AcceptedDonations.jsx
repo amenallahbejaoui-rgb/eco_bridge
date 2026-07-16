@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import "./charity.css";
 
 const LOCAL_ACCEPTED_KEY = "charity.acceptedDonations";
 
@@ -83,22 +84,22 @@ export default function AcceptedDonations() {
   });
 
   return (
-    <main style={styles.page}>
-      <section style={styles.cardWrap}>
-        <p style={styles.kicker}>Charity space</p>
-        <h1 style={styles.title}>Accepted donations</h1>
-        <p style={styles.subtitle}>
+    <main className="charity-page">
+      <section className="charity-card-wrap">
+        <p className="charity-kicker">Charity space</p>
+        <h1 className="charity-title">Accepted donations</h1>
+        <p className="charity-subtitle">
           Track real-time status of all donations your charity has accepted.
         </p>
 
-        <div style={styles.actions}>
-          <Link to="/charity" style={styles.secondaryAction}>
+        <div className="charity-actions">
+          <Link to="/charity" className="charity-secondary-action">
             Back to dashboard
           </Link>
           <button
             type="button"
             onClick={loadAcceptedDonations}
-            style={styles.refreshAction}
+            className="charity-refresh-action"
             disabled={isLoading}
           >
             {isLoading ? "Refreshing..." : "Refresh"}
@@ -106,46 +107,43 @@ export default function AcceptedDonations() {
         </div>
 
         {/* Filters */}
-        <div style={styles.filterGroup}>
+        <div className="charity-filter-group">
           {["all", "accepted", "assigned", "picked-up", "delivered"].map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
-              style={{
-                ...styles.filterButton,
-                ...(filter === f ? styles.filterButtonActive : {})
-              }}
+              className={`charity-filter-button${filter === f ? " charity-filter-button-active" : ""}`}
             >
               {f === "all" ? "All" : f === "picked-up" ? "Picked Up" : f.charAt(0).toUpperCase() + f.slice(1)}
             </button>
           ))}
         </div>
 
-        {isLoading && <p style={styles.info}>Loading your accepted donations...</p>}
-        {!isLoading && error && <p style={styles.infoBanner}>{error}</p>}
+        {isLoading && <p className="charity-info">Loading your accepted donations...</p>}
+        {!isLoading && error && <p className="charity-info-banner">{error}</p>}
         {!isLoading && donations.length === 0 && (
-          <p style={styles.info}>You haven't accepted any donations yet. Start by browsing the catalog!</p>
+          <p className="charity-info">You haven't accepted any donations yet. Start by browsing the catalog!</p>
         )}
         {!isLoading && filteredDonations.length === 0 && donations.length > 0 && (
-          <p style={styles.info}>No donations match the selected filter.</p>
+          <p className="charity-info">No donations match the selected filter.</p>
         )}
 
         {!isLoading && filteredDonations.length > 0 && (
-          <div style={styles.grid}>
+          <div className="charity-grid">
             {filteredDonations.map((d) => (
-              <article key={d.id} style={styles.itemCard}>
-                <h3 style={styles.itemTitle}>{d.foodType || "Donation"}</h3>
-                <p style={styles.row}>
-                  <span style={styles.label}>Quantity:</span> {d.quantity || "-"}
+              <article key={d.id} className="charity-item-card">
+                <h3 className="charity-item-title">{d.foodType || "Donation"}</h3>
+                <p className="charity-row">
+                  <span className="charity-label">Quantity:</span> {d.quantity || "-"}
                 </p>
-                <p style={styles.row}>
-                  <span style={styles.label}>Pickup:</span> {d.pickupLocation || "-"}
+                <p className="charity-row">
+                  <span className="charity-label">Pickup:</span> {d.pickupLocation || "-"}
                 </p>
-                <p style={styles.row}>
-                  <span style={styles.label}>Expiry:</span> {formatDate(d.expiryDate)}
+                <p className="charity-row">
+                  <span className="charity-label">Expiry:</span> {formatDate(d.expiryDate)}
                 </p>
                 <StatusBadge status={getStatusLabel(d.status)} />
-                <p style={styles.timeline}>
+                <p className="charity-timeline">
                   <StatusTimeline status={getStatusLabel(d.status)} />
                 </p>
               </article>
@@ -158,44 +156,27 @@ export default function AcceptedDonations() {
 }
 
 function StatusBadge({ status }) {
-  let bgColor = "#E5E7EB";
-  let textColor = "#666";
+  let badgeClass = "charity-status-badge";
 
   switch (status) {
     case "Accepted":
-      bgColor = "#DBEAFE";
-      textColor = "#1E40AF";
+      badgeClass += " charity-status-badge-accepted";
       break;
     case "Assigned":
-      bgColor = "#FEF3C7";
-      textColor = "#92400E";
+      badgeClass += " charity-status-badge-assigned";
       break;
     case "Picked Up":
-      bgColor = "#C7D2FE";
-      textColor = "#3730A3";
+      badgeClass += " charity-status-badge-picked-up";
       break;
     case "Delivered":
-      bgColor = "#D1FAE5";
-      textColor = "#065F46";
+      badgeClass += " charity-status-badge-delivered";
       break;
     default:
       break;
   }
 
   return (
-    <span
-      style={{
-        display: "inline-block",
-        marginTop: "8px",
-        padding: "4px 8px",
-        fontSize: "11px",
-        fontWeight: 600,
-        textTransform: "uppercase",
-        background: bgColor,
-        color: textColor,
-        borderRadius: "4px"
-      }}
-    >
+    <span className={badgeClass}>
       {status}
     </span>
   );
@@ -224,140 +205,3 @@ function StatusTimeline({ status }) {
   );
 }
 
-const styles = {
-  page: {
-    minHeight: "calc(100vh - 88px)",
-    padding: "24px",
-    background: "linear-gradient(135deg, #D8F3DC 0%, #F8FAFC 55%, #B7E4C7 100%)"
-  },
-  cardWrap: {
-    maxWidth: "980px",
-    margin: "0 auto",
-    background: "#fff",
-    borderRadius: "20px",
-    padding: "28px",
-    border: "1px solid rgba(45, 106, 79, 0.12)",
-    boxShadow: "0 20px 60px rgba(27, 67, 50, 0.12)"
-  },
-  kicker: {
-    margin: 0,
-    fontSize: "12px",
-    fontWeight: 700,
-    letterSpacing: "0.12em",
-    textTransform: "uppercase",
-    color: "#2D6A4F"
-  },
-  title: {
-    margin: "8px 0 0 0",
-    fontSize: "28px",
-    fontWeight: 700,
-    color: "#1B4332"
-  },
-  subtitle: {
-    margin: "8px 0 20px 0",
-    fontSize: "16px",
-    fontWeight: 400,
-    color: "#666"
-  },
-  actions: {
-    display: "flex",
-    gap: "12px",
-    marginBottom: "24px",
-    flexWrap: "wrap"
-  },
-  secondaryAction: {
-    padding: "10px 16px",
-    fontSize: "14px",
-    fontWeight: 600,
-    border: "1px solid #2D6A4F",
-    borderRadius: "8px",
-    background: "#fff",
-    color: "#2D6A4F",
-    cursor: "pointer",
-    textDecoration: "none",
-    display: "inline-flex",
-    alignItems: "center",
-    transition: "all 0.2s"
-  },
-  refreshAction: {
-    padding: "10px 16px",
-    fontSize: "14px",
-    fontWeight: 600,
-    border: "none",
-    borderRadius: "8px",
-    background: "#52B788",
-    color: "#fff",
-    cursor: "pointer",
-    transition: "all 0.2s"
-  },
-  filterGroup: {
-    display: "flex",
-    gap: "8px",
-    marginBottom: "20px",
-    flexWrap: "wrap"
-  },
-  filterButton: {
-    padding: "8px 12px",
-    fontSize: "12px",
-    fontWeight: 600,
-    textTransform: "uppercase",
-    border: "1px solid #D8F3DC",
-    borderRadius: "6px",
-    background: "#f8fafc",
-    color: "#666",
-    cursor: "pointer",
-    transition: "all 0.2s"
-  },
-  filterButtonActive: {
-    background: "#52B788",
-    color: "#fff",
-    borderColor: "#2D6A4F"
-  },
-  info: {
-    padding: "16px",
-    fontSize: "14px",
-    color: "#666",
-    textAlign: "center"
-  },
-  infoBanner: {
-    padding: "16px",
-    background: "#FEF3C7",
-    border: "1px solid #FBBF24",
-    borderRadius: "8px",
-    color: "#92400E",
-    marginBottom: "16px",
-    fontSize: "14px"
-  },
-  grid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
-    gap: "16px"
-  },
-  itemCard: {
-    padding: "16px",
-    border: "1px solid #E5E7EB",
-    borderRadius: "12px",
-    background: "#fafafa",
-    transition: "all 0.2s"
-  },
-  itemTitle: {
-    margin: "0 0 12px 0",
-    fontSize: "16px",
-    fontWeight: 600,
-    color: "#1B4332"
-  },
-  row: {
-    margin: "8px 0",
-    fontSize: "14px",
-    color: "#666"
-  },
-  label: {
-    fontWeight: 600,
-    color: "#374151"
-  },
-  timeline: {
-    margin: "12px 0 0 0",
-    fontSize: "12px",
-    lineHeight: 1.5
-  }
-};

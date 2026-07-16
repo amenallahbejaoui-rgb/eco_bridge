@@ -1,0 +1,263 @@
+/* ── MyDonations.css ─────────────────────────────────────────────── */
+
+.md-page {
+  min-height: calc(100vh - 72px);
+  padding: 84px 5vw 5rem;
+  background: #f5f6f8;
+}
+
+.md-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ── Page header ─────────────────────────────────────────────────── */
+.md-page-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.md-page-header h1 {
+  font-family: 'Poppins', 'DM Sans', sans-serif;
+  font-size: clamp(2rem, 5vw, 2.6rem);
+  font-weight: 900;
+  color: var(--gd, #2c2c2a);
+  line-height: 1.1;
+  margin-bottom: 0.75rem;
+}
+
+.md-page-header h1 em {
+  color: var(--gl, #f4a623);
+  font-style: normal;
+}
+
+.md-page-header p {
+  color: #6c757d;
+  max-width: 500px;
+  margin: 0 auto;
+  line-height: 1.65;
+}
+
+/* ── Toolbar ─────────────────────────────────────────────────────── */
+.md-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.md-toolbar-right {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* ── Action buttons ──────────────────────────────────────────────── */
+.btn-md-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.6rem 1.4rem;
+  border-radius: 40px;
+  background: var(--gl, #f4a623);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.btn-md-primary:hover {
+  background: #e0941a;
+  transform: translateY(-2px);
+}
+
+.btn-md-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.6rem 1.4rem;
+  border-radius: 40px;
+  background: var(--gd, #2c2c2a);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.btn-md-secondary:hover {
+  background: #444;
+  transform: translateY(-2px);
+}
+
+/* ── Info / error banners ────────────────────────────────────────── */
+.md-info {
+  margin-top: 1rem;
+  color: #6c757d;
+  font-size: 0.9rem;
+}
+
+.md-info-banner {
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: #fff3cd;
+  border: 1px solid rgba(244, 166, 35, 0.3);
+  border-radius: 12px;
+  padding: 0.85rem 1.1rem;
+  font-size: 0.9rem;
+  color: #856404;
+  font-weight: 600;
+}
+
+/* ── Donation grid ───────────────────────────────────────────────── */
+.md-donation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+/* ── Donor card ──────────────────────────────────────────────────── */
+.donor-card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 1.5rem;
+  border: 1px solid rgba(44, 44, 42, 0.08);
+  box-shadow: 0 12px 30px rgba(44, 44, 42, 0.06);
+  transition: all 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.donor-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(44, 44, 42, 0.12);
+}
+
+.donor-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.card-id {
+  font-size: 0.72rem;
+  color: #aaa;
+  font-weight: 600;
+}
+
+.donor-card h3 {
+  font-family: 'Poppins', 'DM Sans', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--gd, #2c2c2a);
+  margin: 0.5rem 0 0.25rem;
+}
+
+.donor-meta {
+  font-size: 0.82rem;
+  color: #6c757d;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin: 0.35rem 0;
+}
+
+.donor-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(44, 44, 42, 0.08);
+}
+
+/* ── Status badges ───────────────────────────────────────────────── */
+.card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.28rem 0.85rem;
+  border-radius: 100px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.status-pending   { background: #e9ecef; color: #495057; }
+.status-accepted  { background: #d1e7ff; color: #004e9e; }
+.status-assigned  { background: #ffe0b5; color: #b45f06; }
+.status-picked-up { background: #fff3cd; color: #856404; }
+.status-delivered { background: #d4edda; color: #155724; }
+.status-cancelled { background: #f8d7da; color: #721c24; }
+
+/* ── Small buttons ───────────────────────────────────────────────── */
+.btn-sm {
+  padding: 0.38rem 0.95rem;
+  border-radius: 40px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  background: var(--gd, #2c2c2a);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-sm:hover {
+  background: var(--gl, #f4a623);
+}
+
+/* ── Empty state ─────────────────────────────────────────────────── */
+.md-empty-state {
+  text-align: center;
+  padding: 5rem 2rem;
+  background: #fafafc;
+  border-radius: 32px;
+  color: #8d9aaa;
+  grid-column: 1 / -1;
+}
+
+.md-empty-state h3 {
+  font-family: 'Poppins', 'DM Sans', sans-serif;
+  font-size: 1.4rem;
+  margin-bottom: 0.5rem;
+  color: var(--gd, #2c2c2a);
+}
+
+.md-empty-state p {
+  margin-bottom: 1.5rem;
+}
+
+/* ── Results count ───────────────────────────────────────────────── */
+.md-results-count {
+  font-size: 0.85rem;
+  color: #8d9aaa;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .md-page {
+    padding: 100px 4vw 3rem;
+  }
+
+  .md-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

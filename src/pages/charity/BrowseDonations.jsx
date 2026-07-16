@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../services/api";
+import "../../pages/admin/Dashboard.css";
 
 const LOCAL_BROWSE_KEY = "charity.browseDonations";
 
@@ -18,27 +19,11 @@ function setLocalBrowseDonations(donations) {
   localStorage.setItem(LOCAL_BROWSE_KEY, JSON.stringify(donations));
 }
 
-function getStatusLabel(status) {
-  if (typeof status === "string") {
-    return status;
-  }
-
-  switch (Number(status)) {
-    case 0:
-      return "Pending";
-    case 1:
-      return "Accepted";
-    case 2:
-      return "Assigned";
-    case 3:
-      return "Picked Up";
-    case 4:
-      return "Delivered";
-    case 5:
-      return "Cancelled";
-    default:
-      return String(status ?? "Unknown");
-  }
+function formatDate(value) {
+  if (!value) return "-";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleDateString();
 }
 
 export default function BrowseDonations() {
@@ -46,8 +31,6 @@ export default function BrowseDonations() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [filterType, setFilterType] = useState("");
-  const [filterQuantity, setFilterQuantity] = useState("");
-  const [selectedMapMarker, setSelectedMapMarker] = useState(null);
 
   useEffect(() => {
     loadDonations();
@@ -56,7 +39,6 @@ export default function BrowseDonations() {
   const loadDonations = async () => {
     setIsLoading(true);
     setError("");
-
     try {
       const res = await api.get("/Charity/pending");
       const pending = res.data?.value ?? res.data ?? [];
@@ -70,11 +52,7 @@ export default function BrowseDonations() {
         setError("Backend is temporarily unavailable. Showing cached donations.");
       } else {
         const apiMessage = err?.response?.data?.message || err?.response?.data;
-        setError(
-          typeof apiMessage === "string" && apiMessage.trim()
-            ? apiMessage
-            : "Could not load available donations."
-        );
+        setError(typeof apiMessage === "string" && apiMessage.trim() ? apiMessage : "Could not load available donations.");
       }
     } finally {
       setIsLoading(false);
@@ -82,279 +60,112 @@ export default function BrowseDonations() {
   };
 
   const filteredDonations = donations.filter((d) => {
-    const typeMatch = !filterType || d.foodType?.toLowerCase().includes(filterType.toLowerCase());
-    const qtyMatch = !filterQuantity || d.quantity?.toLowerCase().includes(filterQuantity.toLowerCase());
-    return typeMatch && qtyMatch;
+    return !filterType || d.foodType?.toLowerCase().includes(filterType.toLowerCase());
   });
 
   return (
-    <main style={styles.page}>
-      <section style={styles.cardWrap}>
-        <p style={styles.kicker}>Charity space</p>
-        <h1 style={styles.title}>Browse donations</h1>
-        <p style={styles.subtitle}>
-          Browse all open donations and accept those that match your charity's needs.
-        </p>
-
-        <div style={styles.actions}>
-          <Link to="/charity" style={styles.secondaryAction}>
-            Back to dashboard
-          </Link>
-          <button
-            type="button"
-            onClick={loadDonations}
-            style={styles.refreshAction}
-            disabled={isLoading}
-          >
-            {isLoading ? "Refreshing..." : "Refresh"}
+    <main className="container" style={{ background: "#f5f6f8", minHeight: "calc(100vh - 72px)" }}>
+      {/* Page header */}
+      <div className="page-header">
+        <div>
+          <h1 style={{ fontFamily: "Poppins,sans-serif", fontSize: "clamp(1.8rem,4vw,2.4rem)", fontWeight: 900, color: "#2c2c2a" }}>
+            Support Your <em style={{ color: "#3B82F6", fontStyle: "normal" }}>Community</em>
+          </h1>
+          <p style={{ color: "#6c757d", marginTop: ".3rem", fontSize: ".9rem" }}>
+            Browse available surplus food donations. Accept a contribution to manage its collection and distribution.
+          </p>
+        </div>
+        <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
+          <Link to="/charity" className="btn-xs" style={{ textDecoration: "none", background: "#2c2c2a" }}>← Dashboard</Link>
+          <button type="button" className="btn-xs" style={{ background: "#3B82F6" }} onClick={loadDonations} disabled={isLoading}>
+            {isLoading ? "Loading…" : "Refresh"}
           </button>
         </div>
+      </div>
 
-        {/* Filters */}
-        <div style={styles.filterSection}>
+      {/* Toolbar */}
+      <div className="toolbar">
+        <div className="search-bar">
+          <i className="fas fa-search"></i>
           <input
             type="text"
-            placeholder="Filter by food type..."
+            placeholder="Search by food type or location…"
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            style={styles.filterInput}
-          />
-          <input
-            type="text"
-            placeholder="Filter by quantity..."
-            value={filterQuantity}
-            onChange={(e) => setFilterQuantity(e.target.value)}
-            style={styles.filterInput}
           />
         </div>
+        <span className="results-count">{filteredDonations.length} available</span>
+      </div>
 
-        {isLoading && <p style={styles.info}>Loading donations...</p>}
-        {!isLoading && error && <p style={styles.infoBanner}>{error}</p>}
-        {!isLoading && donations.length === 0 && (
-          <p style={styles.info}>No donations available at the moment. Check back soon!</p>
-        )}
-        {!isLoading && filteredDonations.length === 0 && donations.length > 0 && (
-          <p style={styles.info}>No donations match your filters.</p>
-        )}
+      {error && (
+        <div style={{ marginBottom: "1rem", padding: "0.85rem 1.1rem", background: "#fff3cd", borderRadius: 12, fontSize: "0.9rem", color: "#856404", border: "1px solid rgba(244,166,35,0.3)", fontWeight: 600 }}>
+          {error}
+        </div>
+      )}
 
-        {!isLoading && filteredDonations.length > 0 && (
-          <>
-            {/* Map Section */}
-            <div style={styles.mapSection}>
-              <h2 style={styles.sectionTitle}>Donation locations</h2>
-              <div style={styles.mapContainer}>
-                <iframe
-                  title="Donation locations map"
-                  width="100%"
-                  height="300"
-                  style={{ border: 0, borderRadius: "8px" }}
-                  src="https://www.google.com/maps/embed?pb=!1m0!1m0!1m0!1m0!1m0!1m0!1m0!1m0!1m0!"
-                  allowFullScreen=""
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-                <p style={styles.mapNote}>
-                  Interactive map showing all available donation pickup locations
-                </p>
+      {isLoading && <p style={{ textAlign: "center", color: "#8d9aaa", padding: "2rem" }}>Loading donations…</p>}
+
+      {!isLoading && filteredDonations.length === 0 && (
+        <div style={{ textAlign: "center", padding: "5rem 2rem", background: "#fff", borderRadius: 32, border: "1px dashed rgba(59,130,246,0.2)" }}>
+          <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>🔍</div>
+          <h3 style={{ fontFamily: "Poppins,sans-serif", fontSize: "1.3rem", marginBottom: ".5rem", color: "#2c2c2a" }}>No Donations Found</h3>
+          <p style={{ color: "#8d9aaa" }}>No donations available at the moment. Check back soon!</p>
+        </div>
+      )}
+
+      {/* Donation grid */}
+      {!isLoading && filteredDonations.length > 0 && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(340px,1fr))", gap: "1.5rem" }}>
+          {filteredDonations.map((d) => (
+            <article
+              key={d.id}
+              className="section-card"
+              style={{ borderRadius: 24, display: "flex", flexDirection: "column", gap: "1rem", transition: "all .25s ease" }}
+              onMouseOver={e => e.currentTarget.style.transform = "translateY(-4px)"}
+              onMouseOut={e => e.currentTarget.style.transform = "translateY(0)"}
+            >
+              <div style={{ height: 120, background: "linear-gradient(135deg,#f0f6ff,#deeeff)", borderRadius: 16, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "3rem" }}>
+                🍱
               </div>
-            </div>
-
-            {/* Donations Grid */}
-            <div style={styles.grid}>
-              {filteredDonations.map((d) => (
-                <article key={d.id} style={styles.itemCard}>
-                  <h3 style={styles.itemTitle}>{d.foodType || "Donation"}</h3>
-                  <p style={styles.row}>
-                    <span style={styles.label}>Quantity:</span> {d.quantity || "-"}
-                  </p>
-                  <p style={styles.row}>
-                    <span style={styles.label}>Expiry:</span> {formatDate(d.expiryDate)}
-                  </p>
-                  <p style={styles.row}>
-                    <span style={styles.label}>Pickup:</span> {d.pickupLocation || "-"}
-                  </p>
-                  <p style={styles.row}>
-                    <span style={styles.label}>Status:</span> {getStatusLabel(d.status)}
-                  </p>
-                  <Link
-                    to={`/charity/browse/${d.id}`}
-                    state={{ donation: d }}
-                    style={styles.viewAction}
-                  >
-                    View details
-                  </Link>
-                </article>
-              ))}
-            </div>
-          </>
-        )}
-      </section>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                <h3 style={{ fontFamily: "Poppins,sans-serif", fontSize: "1.05rem", fontWeight: 800, color: "#2c2c2a", margin: 0 }}>
+                  {d.foodType || "Donation"}
+                </h3>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: ".4rem" }}>
+                <div style={{ fontSize: ".82rem", color: "#6c757d", display: "flex", alignItems: "center", gap: ".6rem" }}>
+                  <i className="fas fa-weight-hanging" style={{ color: "#F4A623", width: 14, textAlign: "center", fontSize: ".75rem" }}></i>
+                  <strong style={{ color: "#2c2c2a" }}>{d.quantity || "-"}</strong>
+                </div>
+                <div style={{ fontSize: ".82rem", color: "#6c757d", display: "flex", alignItems: "center", gap: ".6rem" }}>
+                  <i className="fas fa-map-marker-alt" style={{ color: "#F4A623", width: 14, textAlign: "center", fontSize: ".75rem" }}></i>
+                  {d.pickupLocation || "-"}
+                </div>
+                <div style={{ fontSize: ".82rem", color: "#6c757d", display: "flex", alignItems: "center", gap: ".6rem" }}>
+                  <i className="fas fa-calendar" style={{ color: "#F4A623", width: 14, textAlign: "center", fontSize: ".75rem" }}></i>
+                  Expires: {formatDate(d.expiryDate)}
+                </div>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "auto", paddingTop: ".8rem", borderTop: "1px solid rgba(44,44,42,0.08)" }}>
+                <Link
+                  to={`/charity/browse/${d.id}`}
+                  state={{ donation: d }}
+                  style={{ padding: ".5rem 1rem", borderRadius: 40, background: "#f1f3f5", color: "#495057", textDecoration: "none", fontWeight: 700, fontSize: ".8rem", border: "none", cursor: "pointer" }}
+                >
+                  Details
+                </Link>
+                <Link
+                  to={`/charity/browse/${d.id}`}
+                  state={{ donation: d }}
+                  style={{ padding: ".5rem 1.2rem", borderRadius: 40, background: "#3B82F6", color: "#fff", textDecoration: "none", fontWeight: 700, fontSize: ".8rem", border: "none", cursor: "pointer", boxShadow: "0 4px 12px rgba(59,130,246,0.25)" }}
+                >
+                  Accept Donation
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </main>
   );
 }
-
-function formatDate(value) {
-  if (!value) return "-";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return String(value);
-  return date.toLocaleDateString();
-}
-
-const styles = {
-  page: {
-    minHeight: "calc(100vh - 88px)",
-    padding: "24px",
-    background: "linear-gradient(135deg, #D8F3DC 0%, #F8FAFC 55%, #B7E4C7 100%)"
-  },
-  cardWrap: {
-    maxWidth: "980px",
-    margin: "0 auto",
-    background: "#fff",
-    borderRadius: "20px",
-    padding: "28px",
-    border: "1px solid rgba(45, 106, 79, 0.12)",
-    boxShadow: "0 20px 60px rgba(27, 67, 50, 0.12)"
-  },
-  kicker: {
-    margin: 0,
-    fontSize: "12px",
-    fontWeight: 700,
-    letterSpacing: "0.12em",
-    textTransform: "uppercase",
-    color: "#2D6A4F"
-  },
-  title: {
-    margin: "8px 0 0 0",
-    fontSize: "28px",
-    fontWeight: 700,
-    color: "#1B4332"
-  },
-  subtitle: {
-    margin: "8px 0 20px 0",
-    fontSize: "16px",
-    fontWeight: 400,
-    color: "#666"
-  },
-  actions: {
-    display: "flex",
-    gap: "12px",
-    marginBottom: "20px",
-    flexWrap: "wrap"
-  },
-  secondaryAction: {
-    padding: "10px 16px",
-    fontSize: "14px",
-    fontWeight: 600,
-    border: "1px solid #2D6A4F",
-    borderRadius: "8px",
-    background: "#fff",
-    color: "#2D6A4F",
-    cursor: "pointer",
-    textDecoration: "none",
-    display: "inline-flex",
-    alignItems: "center",
-    transition: "all 0.2s"
-  },
-  refreshAction: {
-    padding: "10px 16px",
-    fontSize: "14px",
-    fontWeight: 600,
-    border: "none",
-    borderRadius: "8px",
-    background: "#52B788",
-    color: "#fff",
-    cursor: "pointer",
-    transition: "all 0.2s"
-  },
-  filterSection: {
-    display: "flex",
-    gap: "12px",
-    marginBottom: "20px",
-    flexWrap: "wrap"
-  },
-  filterInput: {
-    padding: "10px 12px",
-    fontSize: "14px",
-    border: "1px solid #D8F3DC",
-    borderRadius: "6px",
-    background: "#f8fafc",
-    color: "#333",
-    flexGrow: 1,
-    minWidth: "160px"
-  },
-  info: {
-    padding: "16px",
-    fontSize: "14px",
-    color: "#666",
-    textAlign: "center"
-  },
-  infoBanner: {
-    padding: "16px",
-    background: "#FEF3C7",
-    border: "1px solid #FBBF24",
-    borderRadius: "8px",
-    color: "#92400E",
-    marginBottom: "16px",
-    fontSize: "14px"
-  },
-  mapSection: {
-    marginBottom: "28px"
-  },
-  sectionTitle: {
-    margin: "0 0 16px 0",
-    fontSize: "18px",
-    fontWeight: 600,
-    color: "#1B4332"
-  },
-  mapContainer: {
-    borderRadius: "12px",
-    overflow: "hidden",
-    border: "1px solid #E5E7EB"
-  },
-  mapNote: {
-    margin: "12px 0 0 0",
-    fontSize: "12px",
-    color: "#999",
-    fontStyle: "italic"
-  },
-  grid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
-    gap: "16px"
-  },
-  itemCard: {
-    padding: "16px",
-    border: "1px solid #E5E7EB",
-    borderRadius: "12px",
-    background: "#fafafa",
-    transition: "all 0.2s"
-  },
-  itemTitle: {
-    margin: "0 0 12px 0",
-    fontSize: "16px",
-    fontWeight: 600,
-    color: "#1B4332"
-  },
-  row: {
-    margin: "8px 0",
-    fontSize: "14px",
-    color: "#666"
-  },
-  label: {
-    fontWeight: 600,
-    color: "#374151"
-  },
-  viewAction: {
-    display: "inline-block",
-    marginTop: "12px",
-    padding: "8px 12px",
-    fontSize: "12px",
-    fontWeight: 600,
-    background: "#52B788",
-    color: "#fff",
-    borderRadius: "6px",
-    textDecoration: "none",
-    cursor: "pointer",
-    transition: "all 0.2s"
-  }
-};

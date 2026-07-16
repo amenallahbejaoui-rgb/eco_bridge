@@ -1,0 +1,286 @@
+/* Charity Pages Styles */
+.charity-page {
+  min-height: calc(100vh - 88px);
+  padding: 24px;
+  background: linear-gradient(135deg, #D8F3DC 0%, #F8FAFC 55%, #B7E4C7 100%);
+}
+
+.charity-card-wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 20px;
+  padding: 28px;
+  border: 1px solid rgba(45, 106, 79, 0.12);
+  box-shadow: 0 20px 60px rgba(27, 67, 50, 0.12);
+}
+
+.charity-kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #2D6A4F;
+}
+
+.charity-title {
+  margin: 8px 0 0 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: #1B4332;
+}
+
+.charity-subtitle {
+  margin: 8px 0 20px 0;
+  font-size: 16px;
+  font-weight: 400;
+  color: #666;
+}
+
+.charity-actions {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.charity-secondary-action {
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid #2D6A4F;
+  border-radius: 8px;
+  background: #fff;
+  color: #2D6A4F;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  transition: all 0.2s;
+}
+
+.charity-secondary-action:hover {
+  background: #D8F3DC;
+}
+
+.charity-primary-action {
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  background: #52B788;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.charity-primary-action:hover {
+  background: #2D6A4F;
+}
+
+.charity-refresh-action {
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  background: #52B788;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.charity-filter-group {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.charity-filter-button {
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  border: 1px solid #D8F3DC;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #666;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.charity-filter-button:hover {
+  background: #D8F3DC;
+}
+
+.charity-filter-button-active {
+  background: #52B788;
+  color: #fff;
+  border-color: #2D6A4F;
+}
+
+.charity-info {
+  padding: 16px;
+  font-size: 14px;
+  color: #666;
+  text-align: center;
+}
+
+.charity-info-banner {
+  padding: 16px;
+  background: #FEF3C7;
+  border: 1px solid #FBBF24;
+  border-radius: 8px;
+  color: #92400E;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.charity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.charity-item-card {
+  padding: 16px;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  background: #fafafa;
+  transition: all 0.2s;
+}
+
+.charity-item-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.charity-item-title {
+  margin: 0 0 12px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1B4332;
+}
+
+.charity-row {
+  margin: 8px 0;
+  font-size: 14px;
+  color: #666;
+}
+
+.charity-label {
+  font-weight: 600;
+  color: #374151;
+}
+
+.charity-timeline {
+  margin: 12px 0 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.charity-status-badge {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  background: #E5E7EB;
+  color: #666;
+  border-radius: 4px;
+}
+
+.charity-status-badge-accepted {
+  background: #DBEAFE;
+  color: #1E40AF;
+}
+
+.charity-status-badge-assigned {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.charity-status-badge-picked-up {
+  background: #C7D2FE;
+  color: #3730A3;
+}
+
+.charity-status-badge-delivered {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+.charity-photo-section {
+  margin-bottom: 24px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #E5E7EB;
+}
+
+.charity-photo {
+  width: 100%;
+  height: auto;
+  max-height: 400px;
+  object-fit: cover;
+  display: block;
+}
+
+.charity-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+  padding: 16px;
+  background: #f9fafb;
+  border-radius: 12px;
+  border: 1px solid #E5E7EB;
+}
+
+.charity-maps-section {
+  margin-bottom: 28px;
+}
+
+.charity-section-title {
+  margin: 0 0 16px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1B4332;
+}
+
+.charity-map-container {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #E5E7EB;
+}
+
+.charity-map-note {
+  margin: 12px 0 0 0;
+  font-size: 12px;
+  color: #999;
+  font-style: italic;
+}
+
+.charity-notice {
+  padding: 12px 16px;
+  background: #FEF3C7;
+  border: 1px solid #FBBF24;
+  border-radius: 8px;
+  color: #92400E;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.charity-notice-success {
+  background: #D1FAE5;
+  border: 1px solid #6EE7B7;
+  color: #065F46;
+}
+
+.charity-muted {
+  font-size: 14px;
+  color: #999;
+}

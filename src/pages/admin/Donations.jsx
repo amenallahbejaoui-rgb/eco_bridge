@@ -1,45 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../services/api";
+import "./Dashboard.css";
 
-const cardStyle = {
-  background: "#fff",
-  border: "1px solid #d8f3dc",
-  borderRadius: 12,
-  padding: 16
+const STATUS_CLASSES = {
+  pending: "status-pending",
+  accepted: "status-accepted",
+  assigned: "status-assigned",
+  "picked up": "status-picked-up",
+  delivered: "status-delivered",
+  cancelled: "status-cancelled",
 };
 
-const actionButtonStyle = {
-  background: "#2d6a4f",
-  color: "#fff",
-  border: "none",
-  borderRadius: 8,
-  padding: "10px 16px",
-  fontWeight: 700,
-  cursor: "pointer"
-};
-
-const tableStyle = {
-  width: "100%",
-  borderCollapse: "collapse",
-  marginTop: 20
-};
-
-const thStyle = {
-  background: "#1b4332",
-  color: "#fff",
-  padding: 12,
-  textAlign: "left",
-  fontWeight: 700
-};
-
-const tdStyle = {
-  padding: 12,
-  borderBottom: "1px solid #d8f3dc"
-};
-
-const rowStyle = {
-  borderBottom: "1px solid #e5e7eb"
-};
+function statusClass(s) {
+  return STATUS_CLASSES[String(s || "").toLowerCase()] || "status-pending";
+}
 
 export default function AdminDonations() {
   const [stats, setStats] = useState(null);
@@ -47,25 +21,24 @@ export default function AdminDonations() {
   const [loadingStats, setLoadingStats] = useState(true);
   const [loadingDonations, setLoadingDonations] = useState(false);
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
 
   const statItems = useMemo(() => {
     if (!stats) return [];
-
     return [
-      { label: "Total Donations", value: stats.totalDonations ?? 0 },
-      { label: "Pending", value: stats.pendingDonations ?? 0 },
-      { label: "Accepted", value: stats.acceptedDonations ?? 0 },
-      { label: "Picked Up", value: stats.pickedUpDonations ?? 0 },
-      { label: "Delivered", value: stats.deliveredDonations ?? 0 },
-      { label: "Cancelled", value: stats.cancelledDonations ?? 0 },
-      { label: "Completed Deliveries", value: stats.completedDeliveries ?? 0 }
+      { label: "Total Donations", value: stats.totalDonations ?? 0, cls: "status-pending" },
+      { label: "Pending", value: stats.pendingDonations ?? 0, cls: "status-pending" },
+      { label: "Accepted", value: stats.acceptedDonations ?? 0, cls: "status-accepted" },
+      { label: "Picked Up", value: stats.pickedUpDonations ?? 0, cls: "status-picked-up" },
+      { label: "Delivered", value: stats.deliveredDonations ?? 0, cls: "status-delivered" },
+      { label: "Cancelled", value: stats.cancelledDonations ?? 0, cls: "status-cancelled" },
     ];
   }, [stats]);
 
   const loadStats = useCallback(async () => {
     setLoadingStats(true);
     setError("");
-
     try {
       const res = await api.get("/admin/stats");
       setStats(res.data?.value ?? res.data ?? null);
@@ -80,105 +53,124 @@ export default function AdminDonations() {
 
   const loadDonations = useCallback(async () => {
     setLoadingDonations(true);
-
     try {
       const res = await api.get("/admin/donations");
       setDonations(Array.isArray(res.data) ? res.data : res.data?.value ?? []);
-    } catch (err) {
-      console.warn("Donation list not available:", err.response?.status);
+    } catch {
       setDonations([]);
     } finally {
       setLoadingDonations(false);
     }
   }, []);
 
-  const handleRefresh = async () => {
-    await loadStats();
-    await loadDonations();
-  };
-
   useEffect(() => {
     loadStats();
     loadDonations();
   }, [loadStats, loadDonations]);
 
+  const filteredDonations = donations.filter((d) => {
+    const q = search.trim().toLowerCase();
+    const matchSearch = !q || d.foodType?.toLowerCase().includes(q) || String(d.id).includes(q) || d.pickupLocation?.toLowerCase().includes(q);
+    const matchStatus = statusFilter === "all" || String(d.status).toLowerCase() === statusFilter;
+    return matchSearch && matchStatus;
+  });
+
   return (
-    <div style={{ padding: 20, maxWidth: 1100, margin: "0 auto" }}>
-      <h2 style={{ marginBottom: 8 }}>Donation Management</h2>
-      <p style={{ marginTop: 0, color: "#4b5563" }}>
-        Overview of all donations and their status.
-      </p>
+    <main className="container">
+      <div className="page-header">
+        <div>
+          <h1>Donation <em>Management</em></h1>
+          <p>Global view of all donations across all statuses and donors.</p>
+        </div>
+        <button type="button" className="btn-xs" style={{ background: "var(--admin, #7C3AED)" }} onClick={() => { loadStats(); loadDonations(); }}>
+          Refresh
+        </button>
+      </div>
 
-      <button type="button" onClick={handleRefresh} style={{ ...actionButtonStyle, marginBottom: 14 }}>
-        Refresh
-      </button>
+      {error && (
+        <div style={{ marginBottom: "1rem", padding: "0.85rem 1.1rem", background: "#fff3cd", borderRadius: "12px", fontSize: "0.9rem", color: "#856404", border: "1px solid rgba(244,166,35,0.3)", fontWeight: 600 }}>
+          {error}
+        </div>
+      )}
 
-      {error && <p style={{ color: "#ef4444" }}>{error}</p>}
-
-      {/* Stats Section */}
-      {loadingStats && <p>Loading donation overview...</p>}
+      {/* KPI Stats */}
       {!loadingStats && stats && (
-        <div style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", marginBottom: 30 }}>
+        <div className="kpi-grid" style={{ marginBottom: "2rem" }}>
           {statItems.map((item) => (
-            <div key={item.label} style={cardStyle}>
-              <div style={{ fontSize: 12, letterSpacing: 0.4, textTransform: "uppercase", color: "#6b7280" }}>
-                {item.label}
+            <div key={item.label} className="kpi-card">
+              <div>
+                <div className="kpi-number">{item.value}</div>
+                <div className="kpi-label">{item.label}</div>
               </div>
-              <div style={{ marginTop: 6, fontSize: 28, fontWeight: 700, color: "#1b4332" }}>{item.value}</div>
             </div>
           ))}
         </div>
       )}
 
-      {/* Donations List Section */}
-      <div style={{ marginTop: 40 }}>
-        <h3 style={{ marginBottom: 12 }}>All Donations</h3>
-        {loadingDonations && <p>Loading donations...</p>}
-        {!loadingDonations && donations.length === 0 && (
-          <p style={{ color: "#6b7280" }}>No donations available yet.</p>
-        )}
-        {!loadingDonations && donations.length > 0 && (
-          <table style={tableStyle}>
-            <thead>
-              <tr style={{ background: "#1b4332" }}>
-                <th style={thStyle}>ID</th>
-                <th style={thStyle}>Food Type</th>
-                <th style={thStyle}>Quantity</th>
-                <th style={thStyle}>Status</th>
-                <th style={thStyle}>Donor</th>
-                <th style={thStyle}>Location</th>
-                <th style={thStyle}>Created</th>
-              </tr>
-            </thead>
-            <tbody>
-              {donations.map((donation) => (
-                <tr key={donation.id} style={rowStyle}>
-                  <td style={tdStyle}>{donation.id}</td>
-                  <td style={tdStyle}>{donation.foodType}</td>
-                  <td style={tdStyle}>{donation.quantity}</td>
-                  <td style={tdStyle}>
-                    <span
-                      style={{
-                        padding: "4px 8px",
-                        borderRadius: 4,
-                        fontSize: 12,
-                        fontWeight: 600,
-                        background: donation.status === "Pending" ? "#fef3c7" : donation.status === "Accepted" ? "#dbeafe" : "#dcfce7",
-                        color: donation.status === "Pending" ? "#92400e" : donation.status === "Accepted" ? "#1e40af" : "#166534"
-                      }}
-                    >
-                      {donation.status}
-                    </span>
-                  </td>
-                  <td style={tdStyle}>{donation.donorName || `ID: ${donation.donorId}`}</td>
-                  <td style={tdStyle}>{donation.pickupLocation}</td>
-                  <td style={tdStyle}>{new Date(donation.createdAt).toLocaleDateString()}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+      {/* Toolbar */}
+      <div className="toolbar">
+        <div style={{ display: "flex", gap: "0.8rem", flexWrap: "wrap", alignItems: "center" }}>
+          <div className="search-bar">
+            <i className="fas fa-search"></i>
+            <input
+              type="text"
+              placeholder="Search food type, ID, address…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <select
+            className="select-filter"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            style={{ padding: "0.5rem 1rem", borderRadius: "40px", border: "1.5px solid rgba(44,44,42,0.08)", fontFamily: "inherit", fontWeight: 600, color: "#6c757d", background: "#f9f9f9", cursor: "pointer", outline: "none" }}
+          >
+            <option value="all">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="accepted">Accepted</option>
+            <option value="assigned">Assigned</option>
+            <option value="picked up">Picked Up</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <span className="results-count" style={{ fontSize: "0.83rem", color: "#8d9aaa", fontWeight: 600 }}>
+          {filteredDonations.length} donations
+        </span>
       </div>
-    </div>
+
+      {/* Donations Grid */}
+      {loadingDonations && <p style={{ color: "#8d9aaa", textAlign: "center", padding: "2rem" }}>Loading donations…</p>}
+      {!loadingDonations && filteredDonations.length === 0 && (
+        <div className="empty-state" style={{ textAlign: "center", padding: "4rem", color: "#8d9aaa", background: "#fff", borderRadius: "24px", border: "1px solid rgba(44,44,42,0.08)" }}>
+          <h3 style={{ fontFamily: "Poppins, sans-serif", fontSize: "1.2rem", marginBottom: "0.5rem", color: "#2c2c2a" }}>No Donations Found</h3>
+          <p>Try adjusting your search or filter.</p>
+        </div>
+      )}
+      {!loadingDonations && filteredDonations.length > 0 && (
+        <div className="donations-grid">
+          {filteredDonations.map((d) => (
+            <div key={d.id} className="d-card">
+              <div className="d-card-top">
+                <span className="d-id">#{d.id}</span>
+                <span className={`badge ${statusClass(d.status)}`}>{d.status}</span>
+              </div>
+              <div className="d-food">{d.foodType}</div>
+              <div className="d-meta">
+                <span>📦 {d.quantity}</span>
+                <span>📍 {d.pickupLocation || "-"}</span>
+              </div>
+              <div className="d-assign">
+                <span>Donor: <strong>{d.donorName || `ID: ${d.donorId}`}</strong></span>
+                {d.charityName && <span>Charity: <strong>{d.charityName}</strong></span>}
+              </div>
+              <div className="d-footer">
+                <span className="d-date">{new Date(d.createdAt).toLocaleDateString()}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </main>
   );
 }

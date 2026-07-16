@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import Home from "./main/Home/Home";
 import About from "./main/About/About";
 import Services from "./main/Services/Services";
@@ -6,14 +7,47 @@ import Feedback from "./main/Feedback/Feedback";
 import Footer from "./main/Footer/Footer";
 
 export default function Dashboard() {
-	return (
-		<main>
-			<section id="home"><Home /></section>
-			<section id="about"><About /></section>
-			<section id="services"><Services /></section>
-			<section id="map"><Map /></section>
-			<section id="feedback"><Feedback /></section>
-			<section id="footer"><Footer /></section>
-		</main>
-	);
+  useEffect(() => {
+    // Scroll-reveal observer for .reveal elements (matching EcoBridge_Merged behavior)
+    const revEls = document.querySelectorAll(".reveal");
+    if (revEls.length > 0) {
+      const ro = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e, i) => {
+            if (e.isIntersecting) {
+              setTimeout(() => e.target.classList.add("in"), i * 65);
+              ro.unobserve(e.target);
+            }
+          });
+        },
+        { threshold: 0.1 }
+      );
+      revEls.forEach((el) => ro.observe(el));
+      return () => ro.disconnect();
+    }
+  }, []);
+
+  return (
+    <main>
+      {/* Home renders #hero and #sponsors */}
+      <Home />
+
+      {/* Map section */}
+      <section id="map">
+        <Map />
+      </section>
+
+      {/* Services renders #how and #roles */}
+      <Services />
+
+      {/* Lifecycle + About */}
+      <About />
+
+      {/* Reviews + Contact */}
+      <Feedback />
+
+      {/* Lifecycle panel + CTA + Footer */}
+      <Footer />
+    </main>
+  );
 }

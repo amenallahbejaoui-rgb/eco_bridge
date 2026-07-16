@@ -1,79 +1,55 @@
 import "./Home.css";
 
-const impactStats = [
-	{ value: "3 steps", label: "from pickup to delivery" },
-	{ value: "24/7", label: "collection request support" },
-	{ value: "1 mission", label: "less waste, more care" }
-];
-
-const highlightCards = [
-	{
-		title: "Restaurant surplus",
-		text: "We collect safe, leftover food from restaurants before it becomes waste."
-	},
-	{
-		title: "Household donations",
-		text: "Families can hand over unopened surplus items for quick redistribution."
-	},
-	{
-		title: "Charity delivery",
-		text: "Our volunteers and partners deliver goods to charitable organizations fast."
-	}
-];
-
 export default function Home() {
-	return (
-		<main className="home-page">
-			<section className="hero-section">
-				<div className="hero-copy">
-					<p className="eyebrow">EcoBridge</p>
-					<h1>Turning surplus food into support for communities.</h1>
-					<p className="hero-text">
-						The system collects surplus food from restaurants and households and delivers it to charitable organizations.
-						Every pickup helps reduce waste and puts usable food where it is needed most.
-					</p>
+  return (
+    <div className="home-container">
+      {/* ════ HERO ════ */}
+      <section id="hero">
+        <div className="hero-bg"></div>
+        <div className="hero-ov"></div>
+        <div className="hero-grain"></div>
+        <div className="orb o1"></div>
+        <div className="orb o2"></div>
+        <div className="hero-content">
+          <div className="hero-badge">
+            <span class="bdot"></span>IEEE Initiative · Egypt &amp; Tunisia
+          </div>
+          <h1>Every meal <em>saved</em><br />is a life <em>nourished</em></h1>
+          <p className="hero-desc">
+            EcoBridge connects restaurants and households with food surplus to
+            charitable organizations — reducing waste and fighting hunger,
+            together.
+          </p>
+        </div>
+        <a href="#how" className="scroll-cue">
+          <span>Discover</span>
+          <div className="scroll-arr">↓</div>
+        </a>
+      </section>
 
-					<div className="hero-actions">
-						<a className="primary-action" href="/register">Start a donation</a>
-						<a className="secondary-action" href="#services">See how it works</a>
-					</div>
-
-					<div className="impact-row" aria-label="Impact highlights">
-						{impactStats.map((item) => (
-							<article className="impact-card" key={item.label}>
-								<strong>{item.value}</strong>
-								<span>{item.label}</span>
-							</article>
-						))}
-					</div>
-				</div>
-
-				<aside className="hero-panel" aria-label="Program summary">
-					<p className="panel-kicker">Food rescue network</p>
-					<h2>Fast collection, safe handoff, visible impact.</h2>
-					<ul className="panel-list">
-						<li>Restaurants and households submit surplus food availability.</li>
-						<li>Volunteers coordinate pickup and route planning.</li>
-						<li>Charitable organizations receive the delivery on time.</li>
-					</ul>
-				</aside>
-			</section>
-
-			<section className="highlight-section" aria-labelledby="home-highlights-title">
-				<div className="section-heading">
-					<p className="eyebrow">What we do</p>
-					<h2 id="home-highlights-title">One platform for collection, matching, and delivery.</h2>
-				</div>
-
-				<div className="highlight-grid">
-					{highlightCards.map((card) => (
-						<article className="highlight-card" key={card.title}>
-							<h3>{card.title}</h3>
-							<p>{card.text}</p>
-						</article>
-					))}
-				</div>
-			</section>
-		</main>
-	);
+      {/* ════ SPONSORS ════ */}
+      <section id="sponsors" style={{ padding: "4rem 5vw", background: "var(--wh)", textAlign: "center" }}>
+        <p className="stag reveal in">Our Partners</p>
+        <h2 className="reveal in">Supported by the <em style={{ fontStyle: "italic", color: "var(--gl)" }}>Best</em></h2>
+        <div className="sponsors-grid reveal in"
+          style={{ display: "flex", justifyContent: "center", gap: "3rem", flexWrap: "wrap", marginTop: "2rem" }}>
+          <div className="sponsor-card"
+            style={{ padding: "1.5rem 2rem", background: "#fff", borderRadius: "12px", boxShadow: "0 4px 20px rgba(0,0,0,0.05)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontWeight: "600", color: "var(--gd)", fontSize: "1.2rem", minWidth: "200px" }}>
+            <span style={{ fontSize: "2.5rem", marginBottom: "0.5rem", color: "var(--gl)" }}>🚀</span>
+            TechCorp
+          </div>
+          <div className="sponsor-card"
+            style={{ padding: "1.5rem 2rem", background: "#fff", borderRadius: "12px", boxShadow: "0 4px 20px rgba(0,0,0,0.05)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontWeight: "600", color: "var(--gd)", fontSize: "1.2rem", minWidth: "200px" }}>
+            <span style={{ fontSize: "2.5rem", marginBottom: "0.5rem", color: "var(--gm)" }}>🌍</span>
+            EcoFoundation
+          </div>
+          <div className="sponsor-card"
+            style={{ padding: "1.5rem 2rem", background: "#fff", borderRadius: "12px", boxShadow: "0 4px 20px rgba(0,0,0,0.05)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontWeight: "600", color: "var(--gd)", fontSize: "1.2rem", minWidth: "200px" }}>
+            <span style={{ fontSize: "2.5rem", marginBottom: "0.5rem", color: "var(--gl)" }}>🤝</span>
+            HelpingHands
+          </div>
+        </div>
+      </section>
+    </div>
+  );
 }

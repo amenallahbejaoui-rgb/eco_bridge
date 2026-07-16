@@ -1,0 +1,266 @@
+/* ── CreateDonation.css ──────────────────────────────────────────── */
+
+.cd-page {
+  min-height: calc(100vh - 72px);
+  padding: 84px 5vw 5rem;
+  background: #f5f6f8;
+}
+
+.cd-inner {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+/* ── Page header ─────────────────────────────────────────────────── */
+.cd-page-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.cd-page-header h1 {
+  font-family: 'Poppins', 'DM Sans', sans-serif;
+  font-size: clamp(2rem, 5vw, 2.6rem);
+  font-weight: 900;
+  color: var(--gd, #2c2c2a);
+  line-height: 1.1;
+  margin-bottom: 0.75rem;
+}
+
+.cd-page-header h1 em {
+  color: var(--gl, #f4a623);
+  font-style: normal;
+}
+
+.cd-page-header p {
+  color: #6c757d;
+  max-width: 500px;
+  margin: 0 auto;
+  line-height: 1.65;
+}
+
+/* ── Form card ───────────────────────────────────────────────────── */
+.cd-form-card {
+  background: #fff;
+  border-radius: 28px;
+  border: 1px solid rgba(244, 166, 35, 0.18);
+  box-shadow: 0 12px 40px rgba(44, 44, 42, 0.07);
+  padding: 2.5rem;
+}
+
+/* ── Section title inside form ───────────────────────────────────── */
+.cd-form-section-title {
+  font-family: 'Poppins', 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--gd, #2c2c2a);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 2rem 0 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid rgba(44, 44, 42, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cd-form-section-title:first-child {
+  margin-top: 0;
+}
+
+.cd-section-icon {
+  color: var(--gl, #f4a623);
+  font-size: 1rem;
+}
+
+/* ── Form groups & grid ──────────────────────────────────────────── */
+.cd-form-group {
+  margin-bottom: 1.4rem;
+}
+
+.cd-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+}
+
+/* ── Labels ──────────────────────────────────────────────────────── */
+.cd-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--gd, #2c2c2a);
+  margin-bottom: 0.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cd-label .cd-req {
+  color: var(--gl, #f4a623);
+  margin-left: 2px;
+}
+
+/* ── Inputs ──────────────────────────────────────────────────────── */
+.cd-input,
+.cd-textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  border: 1.5px solid rgba(44, 44, 42, 0.08);
+  font-family: 'DM Sans', 'Inter', sans-serif;
+  font-size: 0.95rem;
+  color: var(--gd, #2c2c2a);
+  background: #f9f9f9;
+  transition: border 0.2s, box-shadow 0.2s, background 0.2s;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.cd-input:focus,
+.cd-textarea:focus {
+  border-color: var(--gl, #f4a623);
+  box-shadow: 0 0 0 3px rgba(244, 166, 35, 0.12);
+  background: #fff;
+}
+
+.cd-textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+/* ── Photo upload zone ───────────────────────────────────────────── */
+.cd-photo-upload {
+  border: 2px dashed rgba(44, 44, 42, 0.18);
+  border-radius: 16px;
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  background: #f9f9f9;
+  transition: border-color 0.2s;
+  position: relative;
+}
+
+.cd-photo-upload:hover {
+  border-color: var(--gl, #f4a623);
+}
+
+.cd-photo-upload input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+.cd-photo-icon {
+  font-size: 2rem;
+  color: #bbb;
+  margin-bottom: 0.5rem;
+}
+
+.cd-photo-hint {
+  font-size: 0.88rem;
+  color: #8d9aaa;
+  margin: 0;
+}
+
+.cd-photo-hint strong {
+  color: var(--gl, #f4a623);
+}
+
+.cd-file-name {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--gm, #7a8c4a);
+  font-weight: 600;
+}
+
+/* ── Helper text ─────────────────────────────────────────────────── */
+.cd-helper-text {
+  font-size: 0.88rem;
+  color: #6c757d;
+  margin-top: 0.5rem;
+}
+
+.cd-helper-text a {
+  color: var(--gl, #f4a623);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cd-helper-text a:hover {
+  text-decoration: underline;
+}
+
+/* ── Form actions ────────────────────────────────────────────────── */
+.cd-form-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(44, 44, 42, 0.08);
+  flex-wrap: wrap;
+}
+
+.btn-cd-cancel {
+  padding: 0.75rem 1.8rem;
+  border-radius: 40px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  border: 1.5px solid rgba(44, 44, 42, 0.18);
+  background: transparent;
+  color: #6c757d;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.btn-cd-cancel:hover {
+  border-color: #aaa;
+  color: var(--gd, #2c2c2a);
+}
+
+.btn-cd-submit {
+  padding: 0.75rem 2rem;
+  border-radius: 40px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  border: none;
+  background: var(--gl, #f4a623);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.btn-cd-submit:hover:not(:disabled) {
+  background: #e0941a;
+  transform: translateY(-2px);
+}
+
+.btn-cd-submit:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .cd-page {
+    padding: 100px 4vw 3rem;
+  }
+
+  .cd-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .cd-form-card {
+    padding: 1.5rem;
+    border-radius: 20px;
+  }
+}

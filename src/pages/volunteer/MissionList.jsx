@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuthStore } from "../../store/authStore";
-import { api } from "../../services/api";
+import "./volunteer.css";
 
 const LOCAL_MISSIONS_KEY = "volunteer.assignedMissions";
 
@@ -15,8 +15,25 @@ function getLocalMissions() {
   }
 }
 
-function setLocalMissions(missions) {
-  localStorage.setItem(LOCAL_MISSIONS_KEY, JSON.stringify(missions));
+function getStatusLabel(status) {
+  if (typeof status === "string") return status;
+  switch (Number(status)) {
+    case 0: return "Pending";
+    case 1: return "Accepted";
+    case 2: return "Assigned";
+    case 3: return "Picked Up";
+    case 4: return "Delivered";
+    case 5: return "Cancelled";
+    default: return String(status ?? "Unknown");
+  }
+}
+
+function getStatusPillClass(status) {
+  const s = String(status || "").toLowerCase();
+  if (s === "assigned") return "volunteer-status-pill s-assigned";
+  if (s === "picked up") return "volunteer-status-pill s-picked";
+  if (s === "delivered") return "volunteer-status-pill s-delivered";
+  return "volunteer-status-pill";
 }
 
 export default function MissionList() {
@@ -24,31 +41,21 @@ export default function MissionList() {
   const [missions, setMissions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
-  const [filter, setFilter] = useState("all"); // all, assigned, picked-up, delivered
+  const [filter, setFilter] = useState("all");
 
   useEffect(() => {
     loadMissions();
   }, [volunteerId]);
 
-  const loadMissions = async () => {
+  const loadMissions = () => {
     setIsLoading(true);
     setError("");
-
-    try {
-      // Backend does not have GET /Donation endpoint
-      // Missions are populated via assignment and status update operations
-      // Use localStorage cache for volunteer's assigned missions
-      const localMissions = getLocalMissions();
-      setMissions(localMissions);
-
-      if (localMissions.length === 0) {
-        setError("No missions assigned yet. Check back after admin assigns you donations.");
-      }
-    } catch (err) {
-      setError("Could not load missions.");
-    } finally {
-      setIsLoading(false);
+    const localMissions = getLocalMissions();
+    setMissions(localMissions);
+    if (localMissions.length === 0) {
+      setError("No missions assigned yet. Check back after admin assigns you donations.");
     }
+    setIsLoading(false);
   };
 
   const filteredMissions = missions.filter((m) => {
@@ -59,245 +66,109 @@ export default function MissionList() {
     return true;
   });
 
-  return (
-    <main style={styles.page}>
-      <section style={styles.cardWrap}>
-        <p style={styles.kicker}>Volunteer space</p>
-        <h1 style={styles.title}>My missions</h1>
-        <p style={styles.subtitle}>Track your assigned pickups and deliveries.</p>
+  const filterLabels = [
+    { key: "all", label: "All" },
+    { key: "assigned", label: "Assigned" },
+    { key: "picked-up", label: "Picked Up" },
+    { key: "delivered", label: "Delivered" },
+  ];
 
-        <div style={styles.actions}>
-          <Link to="/volunteer" style={styles.secondaryAction}>Back to dashboard</Link>
-          <button
-            type="button"
-            onClick={loadMissions}
-            style={styles.refreshAction}
-            disabled={isLoading}
-          >
-            {isLoading ? "Refreshing..." : "Refresh"}
+  return (
+    <main className="container" style={{ background: "#f5f6f8", minHeight: "calc(100vh - 72px)" }}>
+      {/* Header */}
+      <header className="page-header">
+        <div>
+          <h1 style={{ fontFamily: "Poppins,sans-serif", fontSize: "clamp(1.8rem,4vw,2.4rem)", fontWeight: 900, color: "#2c2c2a" }}>
+            Your <em style={{ color: "#F4A623", fontStyle: "normal" }}>Missions</em>
+          </h1>
+          <p style={{ color: "#6c757d", marginTop: ".3rem", fontSize: ".9rem" }}>
+            Manage your assigned pickups and deliveries. Be the bridge bringing surplus to those in need.
+          </p>
+        </div>
+        <div style={{ display: "flex", gap: "0.6rem" }}>
+          <Link to="/volunteer" className="btn-xs" style={{ background: "#2c2c2a", textDecoration: "none" }}>← Dashboard</Link>
+          <button type="button" className="btn-xs" style={{ background: "#F4A623" }} onClick={loadMissions} disabled={isLoading}>
+            {isLoading ? "Loading…" : "Refresh"}
           </button>
         </div>
+      </header>
 
-        {/* Filters */}
-        <div style={styles.filterGroup}>
-          {["all", "assigned", "picked-up", "delivered"].map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              style={{
-                ...styles.filterButton,
-                ...(filter === f ? styles.filterButtonActive : {})
-              }}
-            >
-              {f === "all" ? "All" : f === "picked-up" ? "Picked Up" : f.charAt(0).toUpperCase() + f.slice(1)}
-            </button>
-          ))}
+      {/* Filter bar */}
+      <div className="volunteer-filter-bar">
+        {filterLabels.map(({ key, label }) => (
+          <button
+            key={key}
+            className={`volunteer-filter-chip${filter === key ? " active" : ""}`}
+            onClick={() => setFilter(key)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {isLoading && <p style={{ textAlign: "center", color: "#8d9aaa", padding: "2rem" }}>Loading your missions…</p>}
+
+      {!isLoading && error && missions.length === 0 && (
+        <div style={{ textAlign: "center", padding: "5rem 2rem", background: "#fff", borderRadius: 32, border: "1px dashed rgba(244,166,35,0.2)" }}>
+          <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>📋</div>
+          <h3 style={{ fontFamily: "Poppins,sans-serif", fontSize: "1.3rem", marginBottom: ".5rem", color: "#2c2c2a" }}>No Missions Found</h3>
+          <p style={{ color: "#8d9aaa" }}>{error}</p>
         </div>
+      )}
 
-        {isLoading && <p style={styles.info}>Loading your missions...</p>}
-        {!isLoading && error && <p style={styles.infoBanner}>{error}</p>}
-        {!isLoading && missions.length === 0 && (
-          <p style={styles.info}>No missions assigned yet. Check back soon!</p>
-        )}
-        {!isLoading && filteredMissions.length === 0 && missions.length > 0 && (
-          <p style={styles.info}>No missions match the selected filter.</p>
-        )}
+      {!isLoading && filteredMissions.length === 0 && missions.length > 0 && (
+        <p style={{ textAlign: "center", color: "#8d9aaa", padding: "2rem" }}>No missions match the selected filter.</p>
+      )}
 
-        {!isLoading && filteredMissions.length > 0 && (
-          <div style={styles.grid}>
-            {filteredMissions.map((m) => (
-              <article key={m.id} style={styles.itemCard}>
-                <h3 style={styles.itemTitle}>{m.foodType || "Donation"}</h3>
-                <p style={styles.row}>
-                  <span style={styles.label}>Quantity:</span> {m.quantity || "-"}
-                </p>
-                <p style={styles.row}>
-                  <span style={styles.label}>Pickup:</span> {m.pickupLocation || "-"}
-                </p>
-                <p style={styles.row}>
-                  <span style={styles.label}>Status:</span> {getStatusLabel(m.status)}
-                </p>
-                <Link
-                  to={`/volunteer/missions/${m.id}`}
-                  state={{ mission: m }}
-                  style={styles.viewAction}
+      {/* Missions grid */}
+      {!isLoading && filteredMissions.length > 0 && (
+        <>
+          <div className="results-count" style={{ marginBottom: "1rem" }}>{filteredMissions.length} mission{filteredMissions.length !== 1 ? "s" : ""}</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(340px,1fr))", gap: "1.5rem" }}>
+            {filteredMissions.map((m) => {
+              const statusLabel = getStatusLabel(m.status);
+              const pillCls = getStatusPillClass(statusLabel);
+              return (
+                <article key={m.id} className="section-card" style={{ borderRadius: 24, transition: "all .25s ease", display: "flex", flexDirection: "column", gap: "0.8rem" }}
+                  onMouseOver={e => e.currentTarget.style.transform = "translateY(-4px)"}
+                  onMouseOut={e => e.currentTarget.style.transform = "translateY(0)"}
                 >
-                  View details
-                </Link>
-              </article>
-            ))}
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                    <span style={{ fontSize: ".72rem", color: "#aaa", fontWeight: 600 }}>#{m.id}</span>
+                    <span className={`status-pill ${pillCls}`}>
+                      <span className="pill-dot"></span>
+                      {statusLabel}
+                    </span>
+                  </div>
+                  <h3 style={{ fontFamily: "Poppins,sans-serif", fontSize: "1.05rem", fontWeight: 800, color: "#2c2c2a", margin: 0 }}>
+                    {m.foodType || "Donation"}
+                  </h3>
+                  <div style={{ display: "flex", flexDirection: "column", gap: ".3rem" }}>
+                    <div style={{ fontSize: ".82rem", color: "#6c757d", display: "flex", alignItems: "center", gap: ".5rem" }}>
+                      <i className="fas fa-weight-hanging" style={{ color: "#F4A623", width: 14, textAlign: "center" }}></i>
+                      <strong style={{ color: "#2c2c2a" }}>{m.quantity || "-"}</strong>
+                    </div>
+                    <div style={{ fontSize: ".82rem", color: "#6c757d", display: "flex", alignItems: "center", gap: ".5rem" }}>
+                      <i className="fas fa-map-marker-alt" style={{ color: "#F4A623", width: 14, textAlign: "center" }}></i>
+                      {m.pickupLocation || "-"}
+                    </div>
+                  </div>
+                  <div style={{ marginTop: "auto", paddingTop: ".8rem", borderTop: "1px solid rgba(44,44,42,0.08)" }}>
+                    <Link
+                      to={`/volunteer/missions/${m.id}`}
+                      state={{ mission: m }}
+                      className="btn-xs"
+                      style={{ textDecoration: "none", background: "#F4A623" }}
+                    >
+                      View Details →
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
           </div>
-        )}
-      </section>
+        </>
+      )}
     </main>
   );
 }
-
-function getStatusLabel(status) {
-  if (typeof status === "string") {
-    return status;
-  }
-
-  switch (Number(status)) {
-    case 0:
-      return "Pending";
-    case 1:
-      return "Accepted";
-    case 2:
-      return "Assigned";
-    case 3:
-      return "Picked Up";
-    case 4:
-      return "Delivered";
-    case 5:
-      return "Cancelled";
-    default:
-      return String(status ?? "Unknown");
-  }
-}
-
-const styles = {
-  page: {
-    minHeight: "calc(100vh - 88px)",
-    padding: "24px",
-    background: "linear-gradient(135deg, #D8F3DC 0%, #F8FAFC 55%, #B7E4C7 100%)"
-  },
-  cardWrap: {
-    maxWidth: "980px",
-    margin: "0 auto",
-    background: "#fff",
-    borderRadius: "20px",
-    padding: "28px",
-    border: "1px solid rgba(45, 106, 79, 0.12)",
-    boxShadow: "0 20px 60px rgba(27, 67, 50, 0.12)"
-  },
-  kicker: {
-    margin: 0,
-    fontSize: "12px",
-    fontWeight: 700,
-    letterSpacing: "0.12em",
-    textTransform: "uppercase",
-    color: "#2D6A4F"
-  },
-  title: {
-    margin: "8px 0 0 0",
-    fontSize: "28px",
-    fontWeight: 700,
-    color: "#1B4332"
-  },
-  subtitle: {
-    margin: "8px 0 20px 0",
-    fontSize: "16px",
-    fontWeight: 400,
-    color: "#666"
-  },
-  actions: {
-    display: "flex",
-    gap: "12px",
-    marginBottom: "24px",
-    flexWrap: "wrap"
-  },
-  secondaryAction: {
-    padding: "10px 16px",
-    fontSize: "14px",
-    fontWeight: 600,
-    border: "1px solid #2D6A4F",
-    borderRadius: "8px",
-    background: "#fff",
-    color: "#2D6A4F",
-    cursor: "pointer",
-    textDecoration: "none",
-    display: "inline-flex",
-    alignItems: "center",
-    transition: "all 0.2s"
-  },
-  refreshAction: {
-    padding: "10px 16px",
-    fontSize: "14px",
-    fontWeight: 600,
-    border: "none",
-    borderRadius: "8px",
-    background: "#52B788",
-    color: "#fff",
-    cursor: "pointer",
-    transition: "all 0.2s"
-  },
-  filterGroup: {
-    display: "flex",
-    gap: "8px",
-    marginBottom: "20px",
-    flexWrap: "wrap"
-  },
-  filterButton: {
-    padding: "8px 12px",
-    fontSize: "12px",
-    fontWeight: 600,
-    textTransform: "uppercase",
-    border: "1px solid #D8F3DC",
-    borderRadius: "6px",
-    background: "#f8fafc",
-    color: "#666",
-    cursor: "pointer",
-    transition: "all 0.2s"
-  },
-  filterButtonActive: {
-    background: "#52B788",
-    color: "#fff",
-    borderColor: "#2D6A4F"
-  },
-  info: {
-    padding: "16px",
-    fontSize: "14px",
-    color: "#666",
-    textAlign: "center"
-  },
-  infoBanner: {
-    padding: "16px",
-    background: "#FEF3C7",
-    border: "1px solid #FBBF24",
-    borderRadius: "8px",
-    color: "#92400E",
-    marginBottom: "16px",
-    fontSize: "14px"
-  },
-  grid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
-    gap: "16px"
-  },
-  itemCard: {
-    padding: "16px",
-    border: "1px solid #E5E7EB",
-    borderRadius: "12px",
-    background: "#fafafa",
-    transition: "all 0.2s"
-  },
-  itemTitle: {
-    margin: "0 0 12px 0",
-    fontSize: "16px",
-    fontWeight: 600,
-    color: "#1B4332"
-  },
-  row: {
-    margin: "8px 0",
-    fontSize: "14px",
-    color: "#666"
-  },
-  label: {
-    fontWeight: 600,
-    color: "#374151"
-  },
-  viewAction: {
-    display: "inline-block",
-    marginTop: "12px",
-    padding: "8px 12px",
-    fontSize: "12px",
-    fontWeight: 600,
-    background: "#52B788",
-    color: "#fff",
-    borderRadius: "6px",
-    textDecoration: "none",
-    cursor: "pointer",
-    transition: "all 0.2s"
-  }
-};

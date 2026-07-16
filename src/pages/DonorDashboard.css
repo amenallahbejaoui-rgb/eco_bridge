@@ -1,0 +1,330 @@
+/* ── DonorDashboard.css ──────────────────────────────────────────── */
+
+.dd-page {
+  min-height: calc(100vh - 72px);
+  padding: 84px 5vw 5rem;
+  background: #f5f6f8;
+}
+
+.dd-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* ── Page header ─────────────────────────────────────────────────── */
+.dd-page-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.dd-page-header h1 {
+  font-family: 'Poppins', 'DM Sans', sans-serif;
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  font-weight: 900;
+  color: var(--gd, #2c2c2a);
+  line-height: 1.1;
+  margin-bottom: 0.75rem;
+}
+
+.dd-page-header h1 em {
+  color: var(--gl, #f4a623);
+  font-style: normal;
+}
+
+.dd-page-header p {
+  color: #6c757d;
+  max-width: 580px;
+  margin: 0 auto;
+  line-height: 1.65;
+  font-size: 1rem;
+}
+
+/* ── Stats grid ──────────────────────────────────────────────────── */
+.dd-stats-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  justify-content: center;
+  margin-bottom: 3rem;
+}
+
+.stat-card {
+  border-radius: 24px;
+  padding: 1.8rem 2.2rem;
+  text-align: center;
+  transition: transform 0.25s, box-shadow 0.25s;
+  min-width: 160px;
+  flex: 1;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+}
+
+.stat-card-dark {
+  background: #1c1c1b;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+}
+
+.stat-card-amber {
+  background: linear-gradient(145deg, #fffbf0, #fff3d0);
+  border: 1.5px solid rgba(244, 166, 35, 0.35);
+  box-shadow: 0 8px 24px rgba(244, 166, 35, 0.12);
+}
+
+.stat-card-green {
+  background: linear-gradient(145deg, #f4f9ef, #e8f3de);
+  border: 1.5px solid rgba(122, 140, 74, 0.35);
+  box-shadow: 0 8px 24px rgba(122, 140, 74, 0.12);
+}
+
+.stat-number {
+  font-family: 'Poppins', 'DM Sans', sans-serif;
+  font-size: 2.8rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.stat-card-dark  .stat-number { color: var(--gl, #f4a623); }
+.stat-card-amber .stat-number { color: var(--gd, #2c2c2a); }
+.stat-card-green .stat-number { color: var(--gm, #7a8c4a); }
+
+.stat-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-top: 0.4rem;
+}
+
+.stat-card-dark  .stat-label { color: rgba(255, 255, 255, 0.65); }
+.stat-card-amber .stat-label { color: #8a6200; }
+.stat-card-green .stat-label { color: var(--gm, #7a8c4a); }
+
+.stat-icon {
+  font-size: 1.5rem;
+  margin-bottom: 0.6rem;
+}
+
+/* ── Section heading row ─────────────────────────────────────────── */
+.dd-section-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 2rem 0 1rem;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.dd-section-row h2 {
+  font-family: 'Poppins', 'DM Sans', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--gd, #2c2c2a);
+  text-align: left;
+  margin: 0;
+}
+
+/* ── Action buttons ──────────────────────────────────────────────── */
+.dd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.btn-dd-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.65rem 1.5rem;
+  border-radius: 40px;
+  background: var(--gl, #f4a623);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.btn-dd-primary:hover {
+  background: #e0941a;
+  transform: translateY(-2px);
+}
+
+.btn-dd-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.65rem 1.5rem;
+  border-radius: 40px;
+  background: var(--gd, #2c2c2a);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.btn-dd-secondary:hover {
+  background: #444;
+  transform: translateY(-2px);
+}
+
+.btn-dd-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.65rem 1.5rem;
+  border-radius: 40px;
+  background: transparent;
+  color: #6c757d;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  border: 1.5px solid rgba(44, 44, 42, 0.2);
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+.btn-dd-outline:hover {
+  border-color: var(--gl, #f4a623);
+  color: var(--gd, #2c2c2a);
+  transform: translateY(-1px);
+}
+
+/* ── Empty state ─────────────────────────────────────────────────── */
+.dd-empty {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: #fafafc;
+  border-radius: 32px;
+  color: #8d9aaa;
+  margin-top: 1rem;
+}
+
+.dd-empty p {
+  margin-top: 0.75rem;
+  font-size: 0.95rem;
+}
+
+/* ── Donation grid ───────────────────────────────────────────────── */
+.dd-donation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+}
+
+/* ── Donor card ──────────────────────────────────────────────────── */
+.donor-card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 1.5rem;
+  border: 1px solid rgba(44, 44, 42, 0.08);
+  box-shadow: 0 12px 30px rgba(44, 44, 42, 0.06);
+  transition: all 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.donor-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 40px rgba(44, 44, 42, 0.12);
+}
+
+.donor-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.donor-card h3 {
+  font-family: 'Poppins', 'DM Sans', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--gd, #2c2c2a);
+  margin: 0.5rem 0 0.4rem;
+}
+
+.donor-meta {
+  font-size: 0.82rem;
+  color: #6c757d;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.4rem 0;
+}
+
+.donor-card-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid rgba(44, 44, 42, 0.08);
+}
+
+/* ── Card-id ─────────────────────────────────────────────────────── */
+.card-id {
+  font-size: 0.72rem;
+  color: #aaa;
+  font-weight: 600;
+}
+
+/* ── Status badges ───────────────────────────────────────────────── */
+.card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.3rem 0.9rem;
+  border-radius: 100px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.status-pending   { background: #e9ecef; color: #495057; }
+.status-accepted  { background: #d1e7ff; color: #004e9e; }
+.status-assigned  { background: #ffe0b5; color: #b45f06; }
+.status-picked-up { background: #fff3cd; color: #856404; }
+.status-delivered { background: #d4edda; color: #155724; }
+.status-cancelled { background: #f8d7da; color: #721c24; }
+
+/* ── Small button ────────────────────────────────────────────────── */
+.btn-sm {
+  padding: 0.4rem 1rem;
+  border-radius: 40px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  background: var(--gd, #2c2c2a);
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-sm:hover {
+  background: var(--gl, #f4a623);
+}
+
+/* ── Responsive ──────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .dd-page {
+    padding: 100px 4vw 3rem;
+  }
+
+  .dd-stats-grid {
+    flex-direction: column;
+  }
+
+  .stat-card {
+    min-width: unset;
+  }
+}

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useAuthStore } from "../../store/authStore";
 import { api } from "../../services/api";
+import "./volunteer.css";
 
 const LOCAL_MISSIONS_KEY = "volunteer.assignedMissions";
 
@@ -97,12 +98,12 @@ export default function MissionDetail() {
 
   if (!mission) {
     return (
-      <main style={styles.page}>
-        <section style={styles.card}>
-          <p style={styles.kicker}>Mission detail</p>
-          <h1 style={styles.title}>Mission not found</h1>
-          <p style={styles.text}>This mission is not available in your current list.</p>
-          <Link to="/volunteer/missions" style={styles.secondaryAction}>
+      <main className="volunteer-page">
+        <section className="volunteer-card">
+          <p className="volunteer-kicker">Mission detail</p>
+          <h1 className="volunteer-title">Mission not found</h1>
+          <p className="volunteer-text">This mission is not available in your current list.</p>
+          <Link to="/volunteer/missions" className="volunteer-secondary-action">
             Back to my missions
           </Link>
         </section>
@@ -179,39 +180,39 @@ export default function MissionDetail() {
   const canDeliver = statusLabel === "Picked Up";
 
   return (
-    <main style={styles.page}>
-      <section style={styles.card}>
-        <p style={styles.kicker}>Mission detail</p>
-        <h1 style={styles.title}>{mission.foodType || "Donation"}</h1>
+    <main className="volunteer-page">
+      <section className="volunteer-card">
+        <p className="volunteer-kicker">Mission detail</p>
+        <h1 className="volunteer-title">{mission.foodType || "Donation"}</h1>
 
-        <div style={styles.metaGrid}>
-          <p style={styles.row}>
-            <span style={styles.label}>Quantity:</span> {mission.quantity || "-"}
+        <div className="volunteer-meta-grid">
+          <p className="volunteer-row">
+            <span className="volunteer-label">Quantity:</span> {mission.quantity || "-"}
           </p>
-          <p style={styles.row}>
-            <span style={styles.label}>Expiry date:</span> {formatDate(mission.expiryDate)}
+          <p className="volunteer-row">
+            <span className="volunteer-label">Expiry date:</span> {formatDate(mission.expiryDate)}
           </p>
-          <p style={styles.row}>
-            <span style={styles.label}>Pickup location:</span> {pickupAddress}
+          <p className="volunteer-row">
+            <span className="volunteer-label">Pickup location:</span> {pickupAddress}
           </p>
-          <p style={styles.row}>
-            <span style={styles.label}>Created:</span> {formatDate(mission.createdAt)}
+          <p className="volunteer-row">
+            <span className="volunteer-label">Created:</span> {formatDate(mission.createdAt)}
           </p>
-          <p style={styles.row}>
-            <span style={styles.label}>Current status:</span> {statusLabel}
+          <p className="volunteer-row">
+            <span className="volunteer-label">Current status:</span> {statusLabel}
           </p>
-          <p style={styles.row}>
-            <span style={styles.label}>Donor:</span> {donorName}
+          <p className="volunteer-row">
+            <span className="volunteer-label">Donor:</span> {donorName}
           </p>
-          <p style={styles.row}>
-            <span style={styles.label}>Receiving charity:</span> {charityName}
+          <p className="volunteer-row">
+            <span className="volunteer-label">Receiving charity:</span> {charityName}
           </p>
         </div>
 
         {/* Maps Section */}
-        <section style={styles.mapsSection}>
-          <h2 style={styles.sectionTitle}>Pickup location</h2>
-          <div style={styles.mapContainer}>
+        <section className="volunteer-maps-section">
+          <h2 className="volunteer-section-title">Pickup location</h2>
+          <div className="volunteer-map-container">
             <iframe
               title="Pickup location map"
               width="100%"
@@ -224,34 +225,27 @@ export default function MissionDetail() {
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
             />
-            <p style={styles.mapNote}>
+            <p className="volunteer-map-note">
               Note: Map is for reference. Please verify the exact address and contact details.
             </p>
           </div>
         </section>
 
         {/* Status Timeline */}
-        <section style={styles.timelineSection}>
-          <h2 style={styles.sectionTitle}>Status timeline</h2>
-          <ol style={styles.timeline}>
+        <section className="volunteer-timeline-section">
+          <h2 className="volunteer-section-title">Status timeline</h2>
+          <ol className="volunteer-timeline">
             {STATUS_STEPS.map((step, index) => {
               const isDone = currentStepIndex >= 0 && index <= currentStepIndex;
               const isCurrent = currentStepIndex === index;
 
               return (
-                <li key={step} style={styles.timelineItem}>
+                <li key={step} className="volunteer-timeline-item">
                   <span
-                    style={{
-                      ...styles.timelineDot,
-                      ...(isDone ? styles.timelineDotDone : {}),
-                      ...(isCurrent ? styles.timelineDotCurrent : {})
-                    }}
+                    className={`volunteer-timeline-dot${isDone ? " volunteer-timeline-dot-done" : ""}${isCurrent ? " volunteer-timeline-dot-current" : ""}`}
                   />
                   <span
-                    style={{
-                      ...styles.timelineText,
-                      ...(isDone ? styles.timelineTextDone : {})
-                    }}
+                    className={`volunteer-timeline-text${isDone ? " volunteer-timeline-text-done" : ""}`}
                   >
                     {step}
                   </span>
@@ -262,20 +256,20 @@ export default function MissionDetail() {
         </section>
 
         {notice && (
-          <p style={{ ...styles.notice, ...(nextAction ? styles.noticeSuccess : {}) }}>
+          <p className={`volunteer-notice${nextAction ? " volunteer-notice-success" : ""}`}>
             {notice}
           </p>
         )}
 
         {/* Action Buttons */}
-        <div style={styles.actions}>
-          <Link to="/volunteer/missions" style={styles.secondaryAction}>
+        <div className="volunteer-actions">
+          <Link to="/volunteer/missions" className="volunteer-secondary-action">
             Back to my missions
           </Link>
           {canPickUp && (
             <button
               type="button"
-              style={styles.primaryAction}
+              className="volunteer-primary-action"
               onClick={() => handleStatusUpdate("Picked Up")}
               disabled={isUpdating}
             >
@@ -285,7 +279,7 @@ export default function MissionDetail() {
           {canDeliver && (
             <button
               type="button"
-              style={styles.primaryAction}
+              className="volunteer-primary-action"
               onClick={() => handleStatusUpdate("Delivered")}
               disabled={isUpdating}
             >
@@ -293,7 +287,7 @@ export default function MissionDetail() {
             </button>
           )}
           {!canPickUp && !canDeliver && (
-            <p style={styles.muted}>
+            <p className="volunteer-muted">
               No actions available for {statusLabel.toLowerCase()} donations.
             </p>
           )}
@@ -303,167 +297,3 @@ export default function MissionDetail() {
   );
 }
 
-const styles = {
-  page: {
-    minHeight: "calc(100vh - 88px)",
-    padding: "24px",
-    background: "linear-gradient(135deg, #D8F3DC 0%, #F8FAFC 55%, #B7E4C7 100%)"
-  },
-  card: {
-    maxWidth: "980px",
-    margin: "0 auto",
-    background: "#fff",
-    borderRadius: "20px",
-    padding: "28px",
-    border: "1px solid rgba(45, 106, 79, 0.12)",
-    boxShadow: "0 20px 60px rgba(27, 67, 50, 0.12)"
-  },
-  kicker: {
-    margin: 0,
-    fontSize: "12px",
-    fontWeight: 700,
-    letterSpacing: "0.12em",
-    textTransform: "uppercase",
-    color: "#2D6A4F"
-  },
-  title: {
-    margin: "8px 0 0 0",
-    fontSize: "28px",
-    fontWeight: 700,
-    color: "#1B4332"
-  },
-  text: {
-    margin: "16px 0",
-    fontSize: "16px",
-    color: "#666"
-  },
-  metaGrid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-    gap: "16px",
-    marginBottom: "28px",
-    padding: "16px",
-    background: "#f9fafb",
-    borderRadius: "12px",
-    border: "1px solid #E5E7EB"
-  },
-  row: {
-    margin: 0,
-    fontSize: "14px",
-    color: "#666",
-    lineHeight: 1.5
-  },
-  label: {
-    fontWeight: 600,
-    color: "#374151"
-  },
-  mapsSection: {
-    marginBottom: "28px"
-  },
-  sectionTitle: {
-    margin: "0 0 16px 0",
-    fontSize: "18px",
-    fontWeight: 600,
-    color: "#1B4332"
-  },
-  mapContainer: {
-    borderRadius: "12px",
-    overflow: "hidden",
-    border: "1px solid #E5E7EB"
-  },
-  mapNote: {
-    margin: "12px 0 0 0",
-    fontSize: "12px",
-    color: "#999",
-    fontStyle: "italic"
-  },
-  timelineSection: {
-    marginBottom: "28px"
-  },
-  timeline: {
-    listStyle: "none",
-    padding: 0,
-    margin: 0
-  },
-  timelineItem: {
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-    marginBottom: "12px",
-    position: "relative"
-  },
-  timelineDot: {
-    width: "12px",
-    height: "12px",
-    borderRadius: "50%",
-    background: "#E5E7EB",
-    border: "2px solid #D1D5DB",
-    flexShrink: 0
-  },
-  timelineDotDone: {
-    background: "#52B788",
-    borderColor: "#2D6A4F"
-  },
-  timelineDotCurrent: {
-    background: "#FBBF24",
-    borderColor: "#F59E0B",
-    width: "16px",
-    height: "16px"
-  },
-  timelineText: {
-    fontSize: "14px",
-    color: "#999"
-  },
-  timelineTextDone: {
-    color: "#374151",
-    fontWeight: 500
-  },
-  notice: {
-    padding: "12px 16px",
-    background: "#FEF3C7",
-    border: "1px solid #FBBF24",
-    borderRadius: "8px",
-    color: "#92400E",
-    fontSize: "14px",
-    marginBottom: "16px"
-  },
-  noticeSuccess: {
-    background: "#D1FAE5",
-    border: "1px solid #6EE7B7",
-    color: "#065F46"
-  },
-  actions: {
-    display: "flex",
-    gap: "12px",
-    flexWrap: "wrap"
-  },
-  secondaryAction: {
-    padding: "10px 16px",
-    fontSize: "14px",
-    fontWeight: 600,
-    border: "1px solid #2D6A4F",
-    borderRadius: "8px",
-    background: "#fff",
-    color: "#2D6A4F",
-    cursor: "pointer",
-    textDecoration: "none",
-    display: "inline-flex",
-    alignItems: "center",
-    transition: "all 0.2s"
-  },
-  primaryAction: {
-    padding: "10px 16px",
-    fontSize: "14px",
-    fontWeight: 600,
-    border: "none",
-    borderRadius: "8px",
-    background: "#52B788",
-    color: "#fff",
-    cursor: "pointer",
-    transition: "all 0.2s"
-  },
-  muted: {
-    fontSize: "14px",
-    color: "#999"
-  }
-};

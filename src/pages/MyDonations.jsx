@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import "./MyDonations.css";
 
 const LOCAL_DONATIONS_KEY = "donor.localDonations";
 
@@ -17,222 +18,124 @@ export default function MyDonations() {
   const [donations, setDonations] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [filterType, setFilterType] = useState("");
+  const [filterStatus, setFilterStatus] = useState("all");
 
   useEffect(() => {
-    const loadLocalDonations = () => {
-      setIsLoading(true);
-      setError("");
-      const localDonations = getLocalDonations();
-      setDonations(localDonations);
-      
-      if (localDonations.length === 0) {
-        setError("No donations yet. Create your first donation to get started.");
-      }
-      setIsLoading(false);
-    };
-
-    loadLocalDonations();
+    setIsLoading(true);
+    const localDonations = getLocalDonations();
+    setDonations(localDonations);
+    if (localDonations.length === 0) {
+      setError("No donations yet. Create your first donation to get started.");
+    }
+    setIsLoading(false);
   }, []);
 
-  return (
-    <main style={styles.page}>
-      <section style={styles.cardWrap}>
-        <p style={styles.kicker}>Donor space</p>
-        <h1 style={styles.title}>My donations</h1>
-        <p style={styles.subtitle}>Review your donation requests and their latest status.</p>
+  const handleFilterStatus = (status) => {
+    setFilterStatus(status);
+  };
 
-        <div style={styles.actions}>
-          <Link to="/donor" style={styles.secondaryAction}>Back to dashboard</Link>
-          <Link to="/donor/create" style={styles.primaryAction}>Create donation</Link>
-         
-         
+  const getStatusClass = (status) => {
+    const s = String(status || "").toLowerCase();
+    if (s === "pending") return "status-pending";
+    if (s === "accepted") return "status-accepted";
+    if (s === "assigned") return "status-assigned";
+    if (s === "picked up" || s === "pickedup") return "status-picked-up";
+    if (s === "delivered") return "status-delivered";
+    if (s === "cancelled") return "status-cancelled";
+    return "status-pending";
+  };
+
+  const filteredDonations = donations.filter((d) => {
+    const typeMatch = !filterType || d.foodType?.toLowerCase().includes(filterType.toLowerCase());
+    const statusMatch =
+      filterStatus === "all" || String(d.status).toLowerCase() === filterStatus.toLowerCase();
+    return typeMatch && statusMatch;
+  });
+
+  return (
+    <main className="md-page">
+      <div className="md-inner">
+        <header className="md-page-header">
+          <h1>My <em>Donations</em></h1>
+          <p>Review your donation requests, track their latest status, and manage contributions.</p>
+        </header>
+
+        <div className="md-toolbar">
+          <div className="md-toolbar-right" style={{ gap: "10px", width: "100%", justifyContent: "space-between" }}>
+            <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", flex: 1 }}>
+              <input
+                type="text"
+                placeholder="Search food type..."
+                value={filterType}
+                onChange={(e) => setFilterType(e.target.value)}
+                style={{
+                  padding: "0.6rem 1rem",
+                  borderRadius: "40px",
+                  border: "1px solid rgba(44,44,42,0.12)",
+                  outline: "none",
+                  minWidth: "200px"
+                }}
+              />
+              <select
+                value={filterStatus}
+                onChange={(e) => handleFilterStatus(e.target.value)}
+                style={{
+                  padding: "0.6rem 1rem",
+                  borderRadius: "40px",
+                  border: "1px solid rgba(44,44,42,0.12)",
+                  outline: "none",
+                  fontWeight: 600,
+                  color: "#6c757d",
+                  cursor: "pointer"
+                }}
+              >
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="accepted">Accepted</option>
+                <option value="assigned">Assigned</option>
+                <option value="picked up">Picked Up</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+            <div style={{ display: "flex", gap: "10px" }}>
+              <Link to="/donor" className="btn-md-secondary">Back to Dashboard</Link>
+              <Link to="/donor/create" className="btn-md-primary">+ New Donation</Link>
+            </div>
+          </div>
         </div>
 
-        {isLoading && <p style={styles.info}>Loading donations...</p>}
-        {!isLoading && error && <p style={styles.infoBanner}>{error}</p>}
-        {!isLoading && donations.length === 0 && (
-          <p style={styles.info}>No donations found yet.</p>
-        )}
+        {isLoading && <p className="md-info">Loading donations...</p>}
+        {!isLoading && error && donations.length === 0 && <p className="md-info-banner">{error}</p>}
 
         {!isLoading && donations.length > 0 && (
-          <div style={styles.grid}>
-            {donations.map((d) => (
-              <article key={d.id} style={styles.itemCard}>
-                <h3 style={styles.itemTitle}>{d.foodType}</h3>
-                <p style={styles.row}><span style={styles.label}>Quantity:</span> {d.quantity}</p>
-                <p style={styles.row}><span style={styles.label}>Expiry:</span> {formatDate(d.expiryDate)}</p>
-                <p style={styles.row}><span style={styles.label}>Pickup:</span> {d.pickupLocation || "-"}</p>
-                <p style={styles.row}><span style={styles.label}>Status:</span> {getStatusLabel(d.status)}</p>
-                <Link to={`/donor/donations/${d.id}`} state={{ donation: d }} style={styles.viewAction}>
-                  View details
-                </Link>
-              </article>
-            ))}
-          </div>
+          <>
+            <div className="md-results-count">{filteredDonations.length} donations found</div>
+            <div className="md-donation-grid">
+              {filteredDonations.map((d) => (
+                <article className="donor-card" key={d.id}>
+                  <div className="donor-card-top">
+                    <span className="card-id">{d.id}</span>
+                    <span className={`card-badge ${getStatusClass(d.status)}`}>{d.status}</span>
+                  </div>
+                  <h3>{d.foodType}</h3>
+                  <div className="donor-meta">
+                    <span><i className="fas fa-weight-hanging"></i> <strong>Qty:</strong> {d.quantity}</span>
+                    <span><i className="fas fa-map-marker-alt"></i> {d.pickupLocation || d.address || "-"}</span>
+                    <span><i className="fas fa-calendar"></i> Posted: {new Date(d.createdAt || d.expiryDate).toLocaleDateString()}</span>
+                  </div>
+                  <div className="donor-card-footer">
+                    <Link to={`/donor/donations/${d.id}`} state={{ donation: d }} className="btn-sm">
+                      Track Status
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </>
         )}
-      </section>
+      </div>
     </main>
   );
-}
-
-function getStatusLabel(status) {
-  if (typeof status === "string") {
-    return status;
-  }
-
-  switch (Number(status)) {
-    case 0:
-      return "Pending";
-    case 1:
-      return "Accepted";
-    case 2:
-      return "Assigned";
-    case 3:
-      return "Picked Up";
-    case 4:
-      return "Delivered";
-    case 5:
-      return "Cancelled";
-    default:
-      return String(status ?? "Unknown");
-  }
-}
-
-function formatDate(value) {
-  if (!value) return "-";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return String(value);
-  return date.toLocaleDateString();
-}
-
-const styles = {
-  page: {
-    minHeight: "calc(100vh - 88px)",
-    padding: "24px",
-    background: "linear-gradient(135deg, #D8F3DC 0%, #F8FAFC 55%, #B7E4C7 100%)"
-  },
-  cardWrap: {
-    maxWidth: "980px",
-    margin: "0 auto",
-    background: "#fff",
-    borderRadius: "20px",
-    padding: "28px",
-    border: "1px solid rgba(45, 106, 79, 0.12)",
-    boxShadow: "0 20px 60px rgba(27, 67, 50, 0.12)"
-  },
-  kicker: {
-    margin: 0,
-    fontSize: "12px",
-    fontWeight: 700,
-    letterSpacing: "0.12em",
-    textTransform: "uppercase",
-    color: "#2D6A4F"
-  },
-  title: {
-    margin: "10px 0 10px",
-    fontSize: "32px",
-    color: "#1B4332"
-  },
-  subtitle: {
-    margin: 0,
-    color: "#374151",
-    lineHeight: 1.6
-  },
-  actions: {
-    marginTop: "18px",
-    display: "flex",
-    flexWrap: "wrap",
-    gap: "10px"
-  },
-  primaryAction: {
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: "42px",
-    padding: "0 14px",
-    borderRadius: "999px",
-    background: "#1B4332",
-    color: "#fff",
-    textDecoration: "none",
-    fontWeight: 700
-  },
-  syncButton: {
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: "42px",
-    padding: "0 14px",
-    borderRadius: "999px",
-    background: "#fff",
-    color: "#1B4332",
-    border: "1px solid rgba(45, 106, 79, 0.35)",
-    fontWeight: 700,
-    cursor: "pointer"
-  },
-  secondaryAction: {
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: "42px",
-    padding: "0 14px",
-    borderRadius: "999px",
-    background: "#D8F3DC",
-    color: "#1B4332",
-    textDecoration: "none",
-    fontWeight: 700
-  },
-  info: {
-    marginTop: "16px",
-    color: "#374151"
-  },
-  infoBanner: {
-    marginTop: "16px",
-    color: "#1B4332",
-    background: "#D8F3DC",
-    border: "1px solid rgba(45, 106, 79, 0.2)",
-    borderRadius: "10px",
-    padding: "10px 12px",
-    fontSize: "14px"
-  },
-  error: {
-    marginTop: "16px",
-    color: "#EF4444"
-  },
-  grid: {
-    marginTop: "18px",
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
-    gap: "12px"
-  },
-  itemCard: {
-    border: "1px solid rgba(45, 106, 79, 0.16)",
-    borderRadius: "14px",
-    padding: "14px"
-  },
-  itemTitle: {
-    margin: "0 0 8px",
-    color: "#1B4332"
-  },
-  row: {
-    margin: "6px 0",
-    color: "#374151",
-    fontSize: "14px"
-  },
-  label: {
-    fontWeight: 700
-  },
-  viewAction: {
-    marginTop: "10px",
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: "36px",
-    padding: "0 12px",
-    borderRadius: "999px",
-    background: "#1B4332",
-    color: "#fff",
-    textDecoration: "none",
-    fontWeight: 700,
-    fontSize: "13px"
-  }
-};
+}

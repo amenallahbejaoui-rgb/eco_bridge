@@ -1,90 +1,117 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import "./DonorDashboard.css";
+
+const LOCAL_DONATIONS_KEY = "donor.localDonations";
+
+function getLocalDonations() {
+  try {
+    const raw = localStorage.getItem(LOCAL_DONATIONS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 export default function DonorDashboard() {
-  return (
-    <main style={styles.page}>
-      <section style={styles.card}>
-        <p style={styles.kicker}>Donor space</p>
-        <h1 style={styles.title}>Manage your donations</h1>
-        <p style={styles.text}>
-          Create new food donations and help route surplus food from restaurants and households to charities.
-        </p>
+  const [donations, setDonations] = useState([]);
 
-        <div style={styles.actions}>
-          <Link to="/donor/create" style={styles.primaryAction}>Create donation</Link>
-          <Link to="/donor/donations" style={styles.secondaryAction}>My donations</Link>
-          <a href="/#map" style={styles.secondaryAction}>Open map</a>
+  useEffect(() => {
+    setDonations(getLocalDonations());
+  }, []);
+
+  // Compute metrics
+  const total = donations.length;
+  const active = donations.filter(
+    (d) =>
+      d.status === "Pending" ||
+      d.status === "Accepted" ||
+      d.status === "Assigned" ||
+      d.status === "Picked Up"
+  ).length;
+  const lives = donations.filter((d) => d.status === "Delivered").length;
+
+  // Get 3 most recent donations
+  const recent = donations.slice(0, 3);
+
+  const getStatusClass = (status) => {
+    const s = String(status || "").toLowerCase();
+    if (s === "pending") return "status-pending";
+    if (s === "accepted") return "status-accepted";
+    if (s === "assigned") return "status-assigned";
+    if (s === "picked up" || s === "pickedup") return "status-picked-up";
+    if (s === "delivered") return "status-delivered";
+    if (s === "cancelled") return "status-cancelled";
+    return "status-pending";
+  };
+
+  return (
+    <main className="dd-page">
+      <div className="dd-inner">
+        <header className="dd-page-header">
+          <h1>Donor <em>Dashboard</em></h1>
+          <p>Track your surplus donations, impact metrics, and manage contributions.</p>
+        </header>
+
+        {/* Stats Grid */}
+        <section className="dd-stats-grid">
+          <div className="stat-card stat-card-dark">
+            <div className="stat-icon">📦</div>
+            <div className="stat-number">{total}</div>
+            <div className="stat-label">Total Contributions</div>
+          </div>
+          <div className="stat-card stat-card-amber">
+            <div className="stat-icon">⏳</div>
+            <div className="stat-number">{active}</div>
+            <div className="stat-label">Active Items</div>
+          </div>
+          <div className="stat-card stat-card-green">
+            <div className="stat-icon">🌿</div>
+            <div className="stat-number">{lives}</div>
+            <div className="stat-label">Lives Impacted</div>
+          </div>
+        </section>
+
+        {/* Section Heading Row */}
+        <div className="dd-section-row">
+          <h2>📦 Recent Donations</h2>
+          <div className="dd-actions">
+            <Link to="/donor/donations" className="btn-dd-secondary">My Donations</Link>
+            <Link to="/donor/create" className="btn-dd-primary">+ New Donation</Link>
+          </div>
         </div>
-      </section>
+
+        {/* Recent Donations Grid */}
+        {recent.length === 0 ? (
+          <div className="dd-empty">
+            <h3>No donations yet</h3>
+            <p>Your recent contributions will appear here. Create your first donation to get started.</p>
+          </div>
+        ) : (
+          <div className="dd-donation-grid">
+            {recent.map((d) => (
+              <div className="donor-card" key={d.id}>
+                <div className="donor-card-top">
+                  <span className="card-id">{d.id}</span>
+                  <span className={`card-badge ${getStatusClass(d.status)}`}>{d.status}</span>
+                </div>
+                <h3>{d.foodType}</h3>
+                <div className="donor-meta">
+                  <span><i className="fas fa-weight-hanging"></i> {d.quantity}</span>
+                  <span><i className="fas fa-calendar"></i> {new Date(d.createdAt).toLocaleDateString()}</span>
+                </div>
+                <div className="donor-card-footer">
+                  <Link to={`/donor/donations/${d.id}`} state={{ donation: d }} className="btn-sm">
+                    View Status
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </main>
   );
 }
 
-const styles = {
-  page: {
-    minHeight: "calc(100vh - 88px)",
-    display: "grid",
-    placeItems: "center",
-    padding: "24px",
-    background: "linear-gradient(135deg, #D8F3DC 0%, #F8FAFC 55%, #B7E4C7 100%)"
-  },
-  card: {
-    width: "100%",
-    maxWidth: "620px",
-    background: "#fff",
-    borderRadius: "20px",
-    padding: "32px",
-    border: "1px solid rgba(45, 106, 79, 0.12)",
-    boxShadow: "0 20px 60px rgba(27, 67, 50, 0.12)"
-  },
-  kicker: {
-    margin: 0,
-    fontSize: "12px",
-    fontWeight: 700,
-    letterSpacing: "0.12em",
-    textTransform: "uppercase",
-    color: "#2D6A4F"
-  },
-  title: {
-    margin: "10px 0 12px",
-    fontSize: "32px",
-    lineHeight: 1.1,
-    color: "#1B4332"
-  },
-  text: {
-    margin: 0,
-    color: "#374151",
-    fontSize: "16px",
-    lineHeight: 1.6
-  },
-  actions: {
-    display: "flex",
-    flexWrap: "wrap",
-    gap: "12px",
-    marginTop: "24px"
-  },
-  primaryAction: {
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: "44px",
-    padding: "0 16px",
-    borderRadius: "999px",
-    background: "#1B4332",
-    color: "#fff",
-    textDecoration: "none",
-    fontWeight: 700
-  },
-  secondaryAction: {
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: "44px",
-    padding: "0 16px",
-    borderRadius: "999px",
-    background: "#D8F3DC",
-    color: "#1B4332",
-    textDecoration: "none",
-    fontWeight: 700
-  }
-};

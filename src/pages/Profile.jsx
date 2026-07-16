@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useAuthStore } from "../store/authStore";
 import { getRoleName } from "../services/authSession";
+import "./Profile.css";
 
 const LOCAL_PROFILE_AVATAR_KEY = "profile.avatarUrl";
 const LOCAL_PROFILE_PHONE_KEY = "profile.phone";
@@ -107,19 +108,19 @@ export default function Profile() {
   };
 
   return (
-    <main style={styles.page}>
-      <section style={styles.card}>
-        <p style={styles.kicker}>Account</p>
-        <h1 style={styles.title}>{profile.fullName || "Profile"}</h1>
-        <p style={styles.text}>{profile.email || "No email available in the current session."}</p>
+    <main className="profile-page">
+      <section className="profile-shell">
+        <p className="profile-kicker">Account</p>
+        <h1 className="profile-title">{profile.fullName || "Profile"}</h1>
+        <p className="profile-text">{profile.email || "No email available in the current session."}</p>
 
-        <div style={styles.avatarBlock}>
+        <div className="profile-avatar-block">
           {avatarUrl ? (
-            <img src={avatarUrl} alt="Profile avatar" style={styles.avatarImage} />
+            <img src={avatarUrl} alt="Profile avatar" className="profile-avatar-image" />
           ) : (
-            <div style={styles.avatarPlaceholder}>No avatar</div>
+            <div className="profile-avatar-placeholder">No avatar</div>
           )}
-          <label style={styles.uploadButton}>
+          <label className="profile-upload-button">
             {isUploadingAvatar ? "Uploading..." : "Upload avatar"}
             <input
               type="file"
@@ -131,56 +132,56 @@ export default function Profile() {
           </label>
         </div>
 
-        <form onSubmit={handleSave} style={styles.form}>
-          <label style={styles.label} htmlFor="profile-fullName">Full name</label>
+        <form onSubmit={handleSave} className="profile-form">
+          <label className="profile-label" htmlFor="profile-fullName">Full name</label>
           <input
             id="profile-fullName"
-            style={styles.input}
+            className="profile-input"
             value={profile.fullName}
             onChange={(e) => setProfile((prev) => ({ ...prev, fullName: e.target.value }))}
           />
 
-          <label style={styles.label} htmlFor="profile-email">Email</label>
+          <label className="profile-label" htmlFor="profile-email">Email</label>
           <input
             id="profile-email"
-            style={styles.input}
+            className="profile-input"
             value={profile.email}
             onChange={(e) => setProfile((prev) => ({ ...prev, email: e.target.value }))}
           />
 
-          <label style={styles.label} htmlFor="profile-phone">Phone</label>
+          <label className="profile-label" htmlFor="profile-phone">Phone</label>
           <input
             id="profile-phone"
-            style={styles.input}
+            className="profile-input"
             value={profile.phone}
             onChange={(e) => setProfile((prev) => ({ ...prev, phone: e.target.value }))}
             placeholder="Optional"
           />
 
-          <div style={styles.inlineMeta}>
+          <div className="profile-inline-meta">
             <span><strong>Role:</strong> {roleName || roleId || "Unknown"}</span>
           </div>
 
-          <button type="submit" style={styles.saveButton} disabled={isSaving}>
+          <button type="submit" className="profile-save-button" disabled={isSaving}>
             {isSaving ? "Saving..." : "Save profile"}
           </button>
         </form>
 
-        {notice && <p style={styles.notice}>{notice}</p>}
+        {notice && <p className="profile-notice">{notice}</p>}
 
-        <section style={styles.historySection}>
-          <h2 style={styles.historyTitle}>Action history</h2>
+        <section className="profile-history-section">
+          <h2 className="profile-history-title">Action history</h2>
           {sortedHistory.length === 0 ? (
-            <p style={styles.historyEmpty}>No recent activity.</p>
+            <p className="profile-history-empty">No recent activity.</p>
           ) : (
-            <ul style={styles.historyList}>
+            <ul className="profile-history-list">
               {sortedHistory.map((item, index) => (
-                <li key={`${item.id ?? "history"}-${index}`} style={styles.historyItem}>
+                <li key={`${item.id ?? "history"}-${index}`} className="profile-history-item">
                   <div>
-                    <p style={styles.historyItemTitle}>{item.title ?? item.action ?? "Activity"}</p>
-                    <p style={styles.historyItemMeta}>Status: {item.status ?? "-"}</p>
+                    <p className="profile-history-item-title">{item.title ?? item.action ?? "Activity"}</p>
+                    <p className="profile-history-item-meta">Status: {item.status ?? "-"}</p>
                   </div>
-                  <span style={styles.historyItemDate}>{toReadableDate(item.occurredAt ?? item.createdAt)}</span>
+                  <span className="profile-history-item-date">{toReadableDate(item.occurredAt ?? item.createdAt)}</span>
                 </li>
               ))}
             </ul>
@@ -190,185 +191,3 @@ export default function Profile() {
     </main>
   );
 }
-
-const styles = {
-  page: {
-    minHeight: "calc(100vh - 72px)",
-    display: "grid",
-    placeItems: "center",
-    padding: "24px",
-    background: "linear-gradient(135deg, #D8F3DC 0%, #F8FAFC 55%, #B7E4C7 100%)"
-  },
-  card: {
-    width: "100%",
-    maxWidth: "760px",
-    background: "white",
-    borderRadius: "20px",
-    padding: "32px",
-    boxShadow: "0 20px 60px rgba(27, 67, 50, 0.14)",
-    border: "1px solid rgba(45, 106, 79, 0.12)"
-  },
-  kicker: {
-    margin: 0,
-    fontSize: "12px",
-    fontWeight: 700,
-    letterSpacing: "0.12em",
-    textTransform: "uppercase",
-    color: "#2D6A4F"
-  },
-  title: {
-    margin: "10px 0 12px",
-    fontSize: "32px",
-    lineHeight: 1.1,
-    color: "#1B4332"
-  },
-  text: {
-    margin: 0,
-    color: "#374151",
-    fontSize: "16px",
-    lineHeight: 1.6
-  },
-  list: {
-    display: "grid",
-    gap: "16px",
-    margin: "24px 0 0"
-  },
-  avatarBlock: {
-    marginTop: "18px",
-    display: "flex",
-    alignItems: "center",
-    gap: "14px",
-    flexWrap: "wrap"
-  },
-  avatarImage: {
-    width: "84px",
-    height: "84px",
-    borderRadius: "50%",
-    objectFit: "cover",
-    border: "2px solid rgba(45, 106, 79, 0.25)"
-  },
-  avatarPlaceholder: {
-    width: "84px",
-    height: "84px",
-    borderRadius: "50%",
-    display: "grid",
-    placeItems: "center",
-    background: "#D8F3DC",
-    color: "#1B4332",
-    fontSize: "12px",
-    fontWeight: 700,
-    textTransform: "uppercase"
-  },
-  uploadButton: {
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: "40px",
-    padding: "0 14px",
-    borderRadius: "999px",
-    background: "#D8F3DC",
-    color: "#1B4332",
-    fontWeight: 700,
-    cursor: "pointer"
-  },
-  form: {
-    marginTop: "20px",
-    display: "grid",
-    gap: "10px"
-  },
-  label: {
-    margin: 0,
-    fontSize: "12px",
-    fontWeight: 700,
-    letterSpacing: "0.08em",
-    textTransform: "uppercase",
-    color: "#2D6A4F"
-  },
-  input: {
-    width: "100%",
-    boxSizing: "border-box",
-    borderRadius: "12px",
-    border: "1px solid rgba(55, 65, 81, 0.2)",
-    padding: "12px 14px",
-    fontSize: "15px",
-    color: "#111827"
-  },
-  inlineMeta: {
-    marginTop: "6px",
-    color: "#374151",
-    fontSize: "14px"
-  },
-  saveButton: {
-    marginTop: "6px",
-    minHeight: "44px",
-    border: "none",
-    borderRadius: "12px",
-    background: "#1B4332",
-    color: "#fff",
-    fontSize: "15px",
-    fontWeight: 700,
-    cursor: "pointer"
-  },
-  notice: {
-    marginTop: "14px",
-    color: "#1B4332",
-    background: "#D8F3DC",
-    border: "1px solid rgba(45, 106, 79, 0.2)",
-    borderRadius: "10px",
-    padding: "10px 12px",
-    fontSize: "14px"
-  },
-  historySection: {
-    marginTop: "22px",
-    border: "1px solid rgba(45, 106, 79, 0.14)",
-    borderRadius: "14px",
-    padding: "14px"
-  },
-  historyTitle: {
-    margin: 0,
-    color: "#1B4332",
-    fontSize: "20px"
-  },
-  historyEmpty: {
-    margin: "10px 0 0",
-    color: "#374151"
-  },
-  historyList: {
-    listStyle: "none",
-    margin: "10px 0 0",
-    padding: 0,
-    display: "grid",
-    gap: "8px"
-  },
-  historyItem: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: "10px",
-    padding: "10px 12px",
-    borderRadius: "10px",
-    background: "#F9FAFB",
-    border: "1px solid rgba(45, 106, 79, 0.08)"
-  },
-  historyItemTitle: {
-    margin: 0,
-    color: "#1B4332",
-    fontSize: "14px",
-    fontWeight: 700
-  },
-  historyItemMeta: {
-    margin: "4px 0 0",
-    color: "#374151",
-    fontSize: "13px"
-  },
-  historyItemDate: {
-    color: "#6B7280",
-    fontSize: "12px",
-    whiteSpace: "nowrap"
-  },
-  value: {
-    margin: "6px 0 0",
-    color: "#111827",
-    fontSize: "16px"
-  }
-};

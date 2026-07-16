@@ -1,0 +1,509 @@
+/* ── DonationDetails.css ─────────────────────────────────────────── */
+
+.ddet-page {
+  min-height: calc(100vh - 72px);
+  padding: 84px 5vw 5rem;
+  background: #f5f6f8;
+}
+
+.ddet-inner {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* ── Back link ───────────────────────────────────────────────────── */
+.ddet-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #6c757d;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+  transition: color 0.2s;
+}
+
+.ddet-back-link:hover {
+  color: var(--gl, #f4a623);
+}
+
+/* ── Hero card ───────────────────────────────────────────────────── */
+.ddet-hero-card {
+  background: #fff;
+  border-radius: 28px;
+  border: 1px solid rgba(244, 166, 35, 0.18);
+  box-shadow: 0 12px 30px rgba(44, 44, 42, 0.06);
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.ddet-hero-placeholder {
+  width: 100%;
+  height: 120px;
+  background: linear-gradient(135deg, #fff3d0 0%, #ffe0b5 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.5rem;
+}
+
+.ddet-hero-body {
+  padding: 1.5rem 1.8rem 1.8rem;
+}
+
+.ddet-hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+.ddet-hero-title {
+  font-family: 'Poppins', 'DM Sans', sans-serif;
+  font-size: 1.9rem;
+  font-weight: 900;
+  color: var(--gd, #2c2c2a);
+}
+
+.ddet-hero-id {
+  font-size: 0.78rem;
+  color: #aaa;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+/* ── Status badges ───────────────────────────────────────────────── */
+.card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.38rem 1rem;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-pending   { background: #e9ecef; color: #495057; }
+.status-pending   .status-dot { background: #aaa; }
+.status-accepted  { background: #d1e7ff; color: #004e9e; }
+.status-accepted  .status-dot { background: #378add; }
+.status-assigned  { background: #ffe0b5; color: #b45f06; }
+.status-assigned  .status-dot { background: #ef9f27; }
+.status-picked-up { background: #fff3cd; color: #856404; }
+.status-picked-up .status-dot { background: #ba7517; }
+.status-delivered { background: #d4edda; color: #155724; }
+.status-delivered .status-dot { background: #3b6d11; }
+.status-cancelled { background: #f8d7da; color: #721c24; }
+.status-cancelled .status-dot { background: #dc3545; }
+
+/* ── Actions row ─────────────────────────────────────────────────── */
+.ddet-actions-row {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(44, 44, 42, 0.08);
+}
+
+/* ── Info grid ───────────────────────────────────────────────────── */
+.ddet-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: rgba(244, 166, 35, 0.12);
+  border: 1px solid rgba(244, 166, 35, 0.18);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.ddet-info-cell {
+  background: #fff;
+  padding: 1.2rem 1.4rem;
+}
+
+.ddet-info-cell.full {
+  grid-column: 1 / -1;
+}
+
+.ddet-info-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #aaa;
+  margin-bottom: 0.3rem;
+}
+
+.ddet-info-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--gd, #2c2c2a);
+}
+
+.ddet-info-value.muted {
+  color: #6c757d;
+  font-weight: 400;
+  font-style: italic;
+}
+
+/* ── Section card ────────────────────────────────────────────────── */
+.ddet-section-card {
+  background: #fff;
+  border-radius: 24px;
+  border: 1px solid rgba(244, 166, 35, 0.18);
+  box-shadow: 0 12px 30px rgba(44, 44, 42, 0.06);
+  padding: 1.8rem;
+  margin-bottom: 1.5rem;
+}
+
+.ddet-section-title {
+  font-family: 'Poppins', 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--gd, #2c2c2a);
+  margin-bottom: 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ddet-section-title span {
+  color: var(--gl, #f4a623);
+}
+
+/* ── Timeline ────────────────────────────────────────────────────── */
+.ddet-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.ddet-tl-step {
+  display: flex;
+  gap: 1rem;
+  position: relative;
+  align-items: flex-start;
+}
+
+.ddet-tl-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 26px;
+  width: 2px;
+  height: calc(100% - 6px);
+  background: rgba(44, 44, 42, 0.08);
+  z-index: 0;
+}
+
+.ddet-tl-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  position: relative;
+  z-index: 1;
+  margin-top: 1px;
+}
+
+.ddet-tl-icon.done {
+  background: var(--gl, #f4a623);
+  color: #fff;
+}
+
+.ddet-tl-icon.active {
+  background: #d1e7ff;
+  color: #004e9e;
+  border: 2px solid #378add;
+}
+
+.ddet-tl-icon.pending-step {
+  background: #f1f3f5;
+  color: #aaa;
+  border: 2px dashed #ddd;
+}
+
+.ddet-tl-content {
+  padding-bottom: 1.4rem;
+  padding-top: 2px;
+  flex: 1;
+}
+
+.ddet-tl-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--gd, #2c2c2a);
+  line-height: 1.3;
+}
+
+.ddet-tl-name.muted {
+  color: #bbb;
+  font-weight: 600;
+}
+
+.ddet-tl-desc {
+  font-size: 0.78rem;
+  color: #8d9aaa;
+  margin-top: 0.15rem;
+}
+
+/* ── Notice banner ───────────────────────────────────────────────── */
+.ddet-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: #fff3cd;
+  border: 1px solid rgba(244, 166, 35, 0.3);
+  color: #856404;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────── */
+.btn-action {
+  padding: 0.65rem 1.4rem;
+  border-radius: 40px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: 'DM Sans', 'Inter', sans-serif;
+  text-decoration: none;
+}
+
+.btn-gold {
+  background: var(--gl, #f4a623);
+  color: #fff;
+}
+
+.btn-gold:hover {
+  background: #e0941a;
+  transform: translateY(-2px);
+}
+
+.btn-dark {
+  background: var(--gd, #2c2c2a);
+  color: #fff;
+}
+
+.btn-dark:hover {
+  background: #444;
+  transform: translateY(-2px);
+}
+
+.btn-outline-red {
+  background: transparent;
+  border: 1.5px solid #dc3545;
+  color: #dc3545;
+}
+
+.btn-outline-red:hover:not(:disabled) {
+  background: #dc3545;
+  color: #fff;
+}
+
+.btn-outline-red:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1.5px solid rgba(44, 44, 42, 0.18);
+  color: #6c757d;
+}
+
+.btn-outline:hover {
+  border-color: #aaa;
+  color: var(--gd, #2c2c2a);
+}
+
+/* ── Edit modal ──────────────────────────────────────────────────── */
+.ddet-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9000;
+  animation: overlayFadeIn 0.2s ease;
+}
+
+@keyframes overlayFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.ddet-modal {
+  background: #fff;
+  border-radius: 24px;
+  padding: 2rem;
+  max-width: 440px;
+  width: 90%;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+  animation: popIn 0.2s ease;
+}
+
+@keyframes popIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.ddet-modal-title {
+  font-family: 'Poppins', 'DM Sans', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--gd, #2c2c2a);
+  margin-bottom: 1.4rem;
+}
+
+.ddet-form-group {
+  margin-bottom: 1.1rem;
+}
+
+.ddet-form-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gd, #2c2c2a);
+  margin-bottom: 0.35rem;
+}
+
+.ddet-form-input {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  font-size: 0.9rem;
+  border: 1.5px solid rgba(44, 44, 42, 0.12);
+  border-radius: 10px;
+  background: #f9f9f9;
+  outline: none;
+  box-sizing: border-box;
+  font-family: 'DM Sans', 'Inter', sans-serif;
+  color: var(--gd, #2c2c2a);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.ddet-form-input:focus {
+  border-color: var(--gl, #f4a623);
+  box-shadow: 0 0 0 3px rgba(244, 166, 35, 0.12);
+  background: #fff;
+}
+
+.ddet-modal-actions {
+  display: flex;
+  gap: 0.8rem;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}
+
+.btn-modal-cancel {
+  padding: 0.6rem 1.4rem;
+  border-radius: 40px;
+  border: 1.5px solid rgba(44, 44, 42, 0.18);
+  background: transparent;
+  color: #6c757d;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  font-family: 'DM Sans', 'Inter', sans-serif;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.btn-modal-cancel:hover {
+  border-color: #aaa;
+  color: var(--gd, #2c2c2a);
+}
+
+.btn-modal-confirm {
+  padding: 0.6rem 1.4rem;
+  border-radius: 40px;
+  border: none;
+  background: var(--gl, #f4a623);
+  color: #fff;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9rem;
+  font-family: 'DM Sans', 'Inter', sans-serif;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.btn-modal-confirm:hover:not(:disabled) {
+  background: #e0941a;
+  transform: translateY(-1px);
+}
+
+.btn-modal-confirm:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+/* ── Not found state ─────────────────────────────────────────────── */
+.ddet-not-found {
+  text-align: center;
+  padding: 6rem 2rem;
+  background: #fafafc;
+  border-radius: 32px;
+}
+
+.ddet-not-found h2 {
+  font-family: 'Poppins', 'DM Sans', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 900;
+  margin-bottom: 0.5rem;
+  text-align: center;
+  color: var(--gd, #2c2c2a);
+}
+
+.ddet-not-found p {
+  color: #6c757d;
+  margin-bottom: 1.5rem;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .ddet-page {
+    padding: 100px 4vw 3rem;
+  }
+
+  .ddet-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ddet-hero-top {
+    flex-direction: column;
+  }
+
+  .ddet-hero-title {
+    font-size: 1.5rem;
+  }
+}
