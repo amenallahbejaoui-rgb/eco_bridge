@@ -123,7 +123,7 @@ export const getRoleName = (roleId) => ROLE_NAMES[Number(roleId)] ?? null;
 export const getRolePath = (roleId) => ROLE_PATHS[Number(roleId)] ?? "/";
 
 export const parseAuthResponse = (data) => {
-  const payload = data?.value ?? data ?? {};
+  const payload = data?.Value ?? data?.value ?? data ?? {};
   const accessToken = payload.accessToken ?? payload.AccessToken ?? payload.token ?? payload.Token ?? null;
   const refreshToken = payload.refreshToken ?? payload.RefreshToken ?? null;
   const accessTokenExpiresAtUtc =

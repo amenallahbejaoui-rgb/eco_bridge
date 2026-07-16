@@ -1,5 +1,7 @@
 import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
+import SessionExpiryWarning from "./components/SessionExpiryWarning";
+import { useSessionManager } from "./hooks/useSessionManager";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -33,10 +35,21 @@ function RootRoute() {
   return <Dashboard />;
 }
 
-export default function App() {
-  return (
-    <BrowserRouter>
+function AppContent() {
+  // Set up session expiry monitoring
+  useSessionManager(
+    (secondsRemaining) => {
+      // Warning callback - 5 minutes before expiry
+      window.__sessionWarning?.(secondsRemaining);
+    },
+    (reason) => {
+      // Expiry callback
+      window.__sessionExpired?.(reason);
+    }
+  );
 
+  return (
+    <>
       {/* 🔥 NAVBAR GLOBAL */}
       <Navbar />
 
@@ -189,6 +202,17 @@ export default function App() {
         />
 
       </Routes>
+
+      {/* Session expiry warning modal */}
+      <SessionExpiryWarning />
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppContent />
     </BrowserRouter>
   );
 }

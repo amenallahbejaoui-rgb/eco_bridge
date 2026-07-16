@@ -25,7 +25,7 @@ export default function Register() {
     setIsSubmitting(true);
 
     try {
-      const res = await api.post("/Auth/register", {
+      await api.post("/Auth/register", {
         FullName: form.fullName.trim(),
         Email: form.email.trim(),
         Phone: form.phone.trim(),
@@ -33,12 +33,8 @@ export default function Register() {
         RoleId: form.roleId
       });
 
-      const session = loginStore(res.data);
-      if (session?.roleId) {
-        navigate(getRolePath(session.roleId), { replace: true });
-        return;
-      }
-
+      // On successful registration, redirect to login page instead of auto-login
+      alert("Registration successful! Please login.");
       navigate("/login", { replace: true });
     } catch (err) {
       alert(getApiErrorMessage(err, "Registration failed."));
