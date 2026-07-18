@@ -1,18 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { getLocalAcceptedDonations } from "../../services/donationStorage";
 import "./charity.css";
-
-const LOCAL_ACCEPTED_KEY = "charity.acceptedDonations";
-
-function getLocalAcceptedDonations() {
-  try {
-    const raw = localStorage.getItem(LOCAL_ACCEPTED_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
 
 function getStatusLabel(status) {
   if (typeof status === "string") {

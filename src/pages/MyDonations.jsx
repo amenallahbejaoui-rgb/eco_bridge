@@ -1,18 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { getLocalDonations } from "../services/donationStorage";
 import "./MyDonations.css";
-
-const LOCAL_DONATIONS_KEY = "donor.localDonations";
-
-function getLocalDonations() {
-  try {
-    const raw = localStorage.getItem(LOCAL_DONATIONS_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
 
 export default function MyDonations() {
   const [donations, setDonations] = useState([]);
@@ -20,6 +9,10 @@ export default function MyDonations() {
   const [error, setError] = useState("");
   const [filterType, setFilterType] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
+  const [filterStartDate, setFilterStartDate] = useState("");
+  const [filterEndDate, setFilterEndDate] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage] = useState(6);
 
   useEffect(() => {
     setIsLoading(true);
@@ -30,10 +23,6 @@ export default function MyDonations() {
     }
     setIsLoading(false);
   }, []);
-
-  const handleFilterStatus = (status) => {
-    setFilterStatus(status);
-  };
 
   const getStatusClass = (status) => {
     const s = String(status || "").toLowerCase();
@@ -50,8 +39,37 @@ export default function MyDonations() {
     const typeMatch = !filterType || d.foodType?.toLowerCase().includes(filterType.toLowerCase());
     const statusMatch =
       filterStatus === "all" || String(d.status).toLowerCase() === filterStatus.toLowerCase();
-    return typeMatch && statusMatch;
+    
+    let dateMatch = true;
+    if (filterStartDate || filterEndDate) {
+      const donationDate = new Date(d.createdAt || d.expiryDate);
+      if (filterStartDate && donationDate < new Date(filterStartDate)) {
+        dateMatch = false;
+      }
+      if (filterEndDate && donationDate > new Date(filterEndDate)) {
+        dateMatch = false;
+      }
+    }
+    
+    return typeMatch && statusMatch && dateMatch;
   });
+
+  const paginatedDonations = filteredDonations.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
+  const totalPages = Math.ceil(filteredDonations.length / itemsPerPage);
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleFilterStatus = (status) => {
+    setFilterStatus(status);
+    setCurrentPage(1);
+  };
 
   return (
     <main className="md-page">
@@ -68,7 +86,7 @@ export default function MyDonations() {
                 type="text"
                 placeholder="Search food type..."
                 value={filterType}
-                onChange={(e) => setFilterType(e.target.value)}
+                onChange={(e) => { setFilterType(e.target.value); setCurrentPage(1); }}
                 style={{
                   padding: "0.6rem 1rem",
                   borderRadius: "40px",
@@ -98,6 +116,32 @@ export default function MyDonations() {
                 <option value="delivered">Delivered</option>
                 <option value="cancelled">Cancelled</option>
               </select>
+              <input
+                type="date"
+                value={filterStartDate}
+                onChange={(e) => { setFilterStartDate(e.target.value); setCurrentPage(1); }}
+                style={{
+                  padding: "0.6rem 1rem",
+                  borderRadius: "40px",
+                  border: "1px solid rgba(44,44,42,0.12)",
+                  outline: "none",
+                  fontSize: "0.9rem"
+                }}
+                title="From date"
+              />
+              <input
+                type="date"
+                value={filterEndDate}
+                onChange={(e) => { setFilterEndDate(e.target.value); setCurrentPage(1); }}
+                style={{
+                  padding: "0.6rem 1rem",
+                  borderRadius: "40px",
+                  border: "1px solid rgba(44,44,42,0.12)",
+                  outline: "none",
+                  fontSize: "0.9rem"
+                }}
+                title="To date"
+              />
             </div>
             <div style={{ display: "flex", gap: "10px" }}>
               <Link to="/donor" className="btn-md-secondary">Back to Dashboard</Link>
@@ -113,7 +157,7 @@ export default function MyDonations() {
           <>
             <div className="md-results-count">{filteredDonations.length} donations found</div>
             <div className="md-donation-grid">
-              {filteredDonations.map((d) => (
+              {paginatedDonations.map((d) => (
                 <article className="donor-card" key={d.id}>
                   <div className="donor-card-top">
                     <span className="card-id">{d.id}</span>
@@ -133,9 +177,63 @@ export default function MyDonations() {
                 </article>
               ))}
             </div>
+            
+            {totalPages > 1 && (
+              <div className="pagination-controls" style={{ display: "flex", justifyContent: "center", gap: "0.5rem", marginTop: "2rem", alignItems: "center" }}>
+                <button
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  disabled={currentPage === 1}
+                  style={{
+                    padding: "0.5rem 1rem",
+                    borderRadius: "40px",
+                    border: "1px solid rgba(44,44,42,0.12)",
+                    background: currentPage === 1 ? "#f5f5f5" : "#fff",
+                    cursor: currentPage === 1 ? "not-allowed" : "pointer",
+                    fontSize: "0.9rem",
+                    fontWeight: 600
+                  }}
+                >
+                  Previous
+                </button>
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                  <button
+                    key={page}
+                    onClick={() => handlePageChange(page)}
+                    style={{
+                      padding: "0.5rem 1rem",
+                      borderRadius: "40px",
+                      border: currentPage === page ? "none" : "1px solid rgba(44,44,42,0.12)",
+                      background: currentPage === page ? "#3B82F6" : "#fff",
+                      color: currentPage === page ? "#fff" : "#2c2c2a",
+                      cursor: "pointer",
+                      fontSize: "0.9rem",
+                      fontWeight: 600,
+                      minWidth: "40px"
+                    }}
+                  >
+                    {page}
+                  </button>
+                ))}
+                <button
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  disabled={currentPage === totalPages}
+                  style={{
+                    padding: "0.5rem 1rem",
+                    borderRadius: "40px",
+                    border: "1px solid rgba(44,44,42,0.12)",
+                    background: currentPage === totalPages ? "#f5f5f5" : "#fff",
+                    cursor: currentPage === totalPages ? "not-allowed" : "pointer",
+                    fontSize: "0.9rem",
+                    fontWeight: 600
+                  }}
+                >
+                  Next
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>
     </main>
   );
-}
+}

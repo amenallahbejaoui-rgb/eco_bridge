@@ -1,28 +1,13 @@
 import { useState } from "react";
 import { api } from "../services/api";
+import { saveLocalDonation } from "../services/donationStorage";
 import { Link, useNavigate } from "react-router-dom";
+import { useAuthStore } from "../store/authStore";
 import "./CreateDonation.css";
-
-const LOCAL_DONATIONS_KEY = "donor.localDonations";
-
-function getLocalDonations() {
-  try {
-    const raw = localStorage.getItem(LOCAL_DONATIONS_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveLocalDonation(donation) {
-  const current = getLocalDonations();
-  const next = [donation, ...current].slice(0, 100);
-  localStorage.setItem(LOCAL_DONATIONS_KEY, JSON.stringify(next));
-}
 
 export default function CreateDonation() {
   const navigate = useNavigate();
+  const userId = useAuthStore((state) => state.userId);
 
   const [form, setForm] = useState({
     foodType: "",
@@ -47,6 +32,23 @@ export default function CreateDonation() {
       payload.append("Quantity", form.quantity.trim());
       payload.append("ExpiryDate", form.expiryDate);
       payload.append("PickupLocation", form.pickupLocation.trim());
+      
+      // Debug: Check what we have for user identification
+      console.log("Auth state:", {
+        userId,
+        token: useAuthStore.getState().token,
+        email: useAuthStore.getState().email
+      });
+      
+      // Try multiple possible field names for donor/user ID
+      if (userId) {
+        payload.append("DonorId", userId);
+        payload.append("UserId", userId);
+        payload.append("donorId", userId);
+        payload.append("userId", userId);
+      } else {
+        console.warn("No userId available in auth store");
+      }
 
       if (form.image) {
         payload.append("Image", form.image);
@@ -57,6 +59,8 @@ export default function CreateDonation() {
           "Content-Type": "multipart/form-data"
         }
       });
+      
+      console.log("API Response:", response.data);
 
       const createdId = response?.data?.value ?? response?.data?.id ?? Date.now();
       saveLocalDonation({
@@ -67,15 +71,43 @@ export default function CreateDonation() {
         pickupLocation: form.pickupLocation.trim(),
         status: "Pending",
         createdAt: new Date().toISOString(),
-        source: "local"
+        source: "api"
       });
 
       alert("Donation created successfully.");
       navigate("/donor");
 
     } catch (err) {
-      console.log(err);
-      alert(err.response?.data?.message || err.response?.data || "Error creating donation.");
+      console.error("Error creating donation:", err);
+      console.error("Error response:", err.response);
+      console.error("Error status:", err.response?.status);
+      console.error("Error data:", err.response?.data);
+      
+      // If backend is unavailable (404/405), save locally as fallback
+      if (err.response?.status === 404 || err.response?.status === 405) {
+        const localId = Date.now();
+        saveLocalDonation({
+          id: localId,
+          foodType: form.foodType.trim(),
+          quantity: form.quantity.trim(),
+          expiryDate: form.expiryDate,
+          pickupLocation: form.pickupLocation.trim(),
+          status: "Pending",
+          createdAt: new Date().toISOString(),
+          source: "local"
+        });
+        
+        alert("Backend unavailable. Donation saved locally and will sync when backend is available.");
+        navigate("/donor");
+        return;
+      }
+      
+      const errorMessage = err.response?.data?.message || 
+                          err.response?.data?.Message || 
+                          err.response?.data ||
+                          err.message ||
+                          "Error creating donation.";
+      alert(errorMessage);
     } finally {
       setIsSubmitting(false);
     }

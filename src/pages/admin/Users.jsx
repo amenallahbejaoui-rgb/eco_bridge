@@ -3,6 +3,7 @@ import { api } from "../../services/api";
 import "./Dashboard.css";
 
 const LOCAL_VOLUNTEERS_KEY = "admin.volunteersList";
+const LOCAL_USERS_KEY = "admin.usersList";
 
 function getLocalVolunteers() {
   try {
@@ -17,6 +18,19 @@ function setLocalVolunteers(volunteers) {
   localStorage.setItem(LOCAL_VOLUNTEERS_KEY, JSON.stringify(volunteers));
 }
 
+function getLocalUsers() {
+  try {
+    const raw = localStorage.getItem(LOCAL_USERS_KEY);
+    return Array.isArray(raw ? JSON.parse(raw) : []) ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function setLocalUsers(users) {
+  localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users));
+}
+
 function getRoleClass(role) {
   const r = String(role || "").toLowerCase();
   if (r === "donor") return "role-donor";
@@ -27,18 +41,26 @@ function getRoleClass(role) {
 }
 
 export default function Users() {
+  const [users, setUsers] = useState([]);
   const [volunteers, setVolunteers] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [filterRole, setFilterRole] = useState("all");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
-  const [formData, setFormData] = useState({ name: "", email: "", phone: "", accountId: "" });
+  const [formData, setFormData] = useState({ name: "", email: "", role: "donor", phone: "", isActive: true });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    loadUsers();
     loadVolunteers();
   }, []);
+
+  const loadUsers = () => {
+    const localUsers = getLocalUsers();
+    setUsers(localUsers);
+  };
 
   const loadVolunteers = async () => {
     setIsLoading(true);
@@ -53,9 +75,6 @@ export default function Users() {
       if (status === 404 || status === 405) {
         const cached = getLocalVolunteers();
         setVolunteers(cached);
-        setError("Backend endpoint temporarily unavailable. Showing cached data.");
-      } else {
-        setError("Could not load volunteers. Please try again.");
       }
     } finally {
       setIsLoading(false);
@@ -64,61 +83,76 @@ export default function Users() {
 
   const handleAddNew = () => {
     setEditingId(null);
-    setFormData({ name: "", email: "", phone: "", accountId: "" });
+    setFormData({ name: "", email: "", role: "donor", phone: "", isActive: true });
     setShowForm(true);
   };
 
-  const handleEdit = (vol) => {
-    setEditingId(vol.id);
-    setFormData({ name: vol.name || "", email: vol.email || "", phone: vol.phone || "", accountId: vol.accountId || "" });
+  const handleEdit = (user) => {
+    setEditingId(user.id);
+    setFormData({ 
+      name: user.name || "", 
+      email: user.email || "", 
+      role: user.role || "donor", 
+      phone: user.phone || "", 
+      isActive: user.isActive !== false 
+    });
     setShowForm(true);
   };
 
   const handleSave = async () => {
-    if (!formData.name.trim() || !formData.accountId.trim()) {
-      setError("Name and Account ID are required.");
+    if (!formData.name.trim() || !formData.email.trim()) {
+      setError("Name and email are required.");
       return;
     }
     setIsSubmitting(true);
     setError("");
+    
     try {
       if (editingId) {
-        await api.put(`/Volunteer/${editingId}`, { AccountId: parseInt(formData.accountId) });
-        const updated = volunteers.map((v) => v.id === editingId ? { ...v, ...formData } : v);
-        setVolunteers(updated);
-        setLocalVolunteers(updated);
+        const updated = users.map((u) => u.id === editingId ? { ...u, ...formData } : u);
+        setUsers(updated);
+        setLocalUsers(updated);
       } else {
-        const res = await api.post("/Volunteer", { AccountId: parseInt(formData.accountId) });
-        const newVol = res.data?.value ?? res.data;
-        const updated = [newVol, ...volunteers];
-        setVolunteers(updated);
-        setLocalVolunteers(updated);
+        const newUser = {
+          id: Date.now(),
+          ...formData,
+          createdAt: new Date().toISOString()
+        };
+        const updated = [newUser, ...users];
+        setUsers(updated);
+        setLocalUsers(updated);
       }
       setShowForm(false);
-      setFormData({ name: "", email: "", phone: "", accountId: "" });
+      setFormData({ name: "", email: "", role: "donor", phone: "", isActive: true });
     } catch (err) {
-      setError(err?.response?.data?.message || "Failed to save volunteer.");
+      setError("Failed to save user: " + (err?.message || "Unknown error"));
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleDelete = async (volId) => {
-    if (!window.confirm("Are you sure you want to delete this volunteer?")) return;
-    try {
-      await api.delete(`/Volunteer/${volId}`);
-      const updated = volunteers.filter((v) => v.id !== volId);
-      setVolunteers(updated);
-      setLocalVolunteers(updated);
-    } catch (err) {
-      setError("Failed to delete: " + (err?.response?.data?.message || "Unknown error"));
-    }
+  const handleDelete = async (userId) => {
+    if (!window.confirm("Are you sure you want to delete this user?")) return;
+    const updated = users.filter((u) => u.id !== userId);
+    setUsers(updated);
+    setLocalUsers(updated);
   };
 
-  const filteredVolunteers = volunteers.filter((v) => {
+  const handleToggleStatus = async (userId) => {
+    const updated = users.map((u) => 
+      u.id === userId ? { ...u, isActive: !u.isActive } : u
+    );
+    setUsers(updated);
+    setLocalUsers(updated);
+  };
+
+  const allUsers = [...users, ...volunteers.map(v => ({ ...v, role: "volunteer", isActive: true }))];
+  
+  const filteredUsers = allUsers.filter((u) => {
     const q = search.trim().toLowerCase();
-    if (!q) return true;
-    return v.name?.toLowerCase().includes(q) || v.email?.toLowerCase().includes(q);
+    const searchMatch = !q || u.name?.toLowerCase().includes(q) || u.email?.toLowerCase().includes(q);
+    const roleMatch = filterRole === "all" || u.role === filterRole;
+    return searchMatch && roleMatch;
   });
 
   return (
@@ -134,8 +168,23 @@ export default function Users() {
       <div className="stats-row">
         <div className="stat-pill">
           <div className="dot" style={{ background: "#7C3AED" }}></div>
-          <span className="num">{volunteers.length}</span>
-          <span className="lbl">Total Volunteers</span>
+          <span className="num">{allUsers.length}</span>
+          <span className="lbl">Total Users</span>
+        </div>
+        <div className="stat-pill">
+          <div className="dot" style={{ background: "#3B82F6" }}></div>
+          <span className="num">{allUsers.filter(u => u.role === "donor").length}</span>
+          <span className="lbl">Donors</span>
+        </div>
+        <div className="stat-pill">
+          <div className="dot" style={{ background: "#10B981" }}></div>
+          <span className="num">{allUsers.filter(u => u.role === "charity").length}</span>
+          <span className="lbl">Charities</span>
+        </div>
+        <div className="stat-pill">
+          <div className="dot" style={{ background: "#F59E0B" }}></div>
+          <span className="num">{allUsers.filter(u => u.role === "volunteer").length}</span>
+          <span className="lbl">Volunteers</span>
         </div>
       </div>
 
@@ -151,13 +200,32 @@ export default function Users() {
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
+          <select
+            value={filterRole}
+            onChange={(e) => setFilterRole(e.target.value)}
+            style={{
+              padding: "0.6rem 1rem",
+              borderRadius: "40px",
+              border: "1px solid rgba(44,44,42,0.12)",
+              outline: "none",
+              fontWeight: 600,
+              color: "#6c757d",
+              cursor: "pointer"
+            }}
+          >
+            <option value="all">All Roles</option>
+            <option value="donor">Donors</option>
+            <option value="charity">Charities</option>
+            <option value="volunteer">Volunteers</option>
+            <option value="admin">Admins</option>
+          </select>
         </div>
         <div style={{ display: "flex", gap: "0.6rem" }}>
           <button type="button" className="btn-xs" onClick={loadVolunteers} disabled={isLoading}>
             {isLoading ? "Loading…" : "Refresh"}
           </button>
           <button type="button" className="btn-xs" style={{ background: "var(--admin, #7C3AED)" }} onClick={handleAddNew}>
-            + Add Volunteer
+            + Add User
           </button>
         </div>
       </div>
@@ -171,43 +239,61 @@ export default function Users() {
       {/* Table */}
       <div className="table-card">
         <div className="results-count" style={{ padding: "0.5rem 1.2rem 0" }}>
-          {filteredVolunteers.length} volunteer{filteredVolunteers.length !== 1 ? "s" : ""} found
+          {filteredUsers.length} user{filteredUsers.length !== 1 ? "s" : ""} found
         </div>
         <table>
           <thead>
             <tr>
               <th>User</th>
               <th>Role</th>
-              <th>Account ID</th>
+              <th>Status</th>
               <th>Phone</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             {isLoading && (
-              <tr><td colSpan={5} style={{ textAlign: "center", padding: "2rem", color: "#8d9aaa" }}>Loading volunteers…</td></tr>
+              <tr><td colSpan={5} style={{ textAlign: "center", padding: "2rem", color: "#8d9aaa" }}>Loading users…</td></tr>
             )}
-            {!isLoading && filteredVolunteers.length === 0 && (
-              <tr><td colSpan={5} className="empty-state">No volunteers found.</td></tr>
+            {!isLoading && filteredUsers.length === 0 && (
+              <tr><td colSpan={5} className="empty-state">No users found.</td></tr>
             )}
-            {!isLoading && filteredVolunteers.map((vol) => (
-              <tr key={vol.id}>
+            {!isLoading && filteredUsers.map((user) => (
+              <tr key={user.id}>
                 <td>
                   <div className="user-cell">
-                    <div className="avatar volunteer">{(vol.name || "V")[0].toUpperCase()}</div>
+                    <div className={`avatar ${user.role || "volunteer"}`}>{(user.name || "U")[0].toUpperCase()}</div>
                     <div>
-                      <div className="user-name">{vol.name || "Unnamed"}</div>
-                      <div className="user-email">{vol.email || "-"}</div>
+                      <div className="user-name">{user.name || "Unnamed"}</div>
+                      <div className="user-email">{user.email || "-"}</div>
                     </div>
                   </div>
                 </td>
-                <td><span className="role-badge role-volunteer">Volunteer</span></td>
-                <td style={{ color: "#8d9aaa", fontSize: "0.85rem", fontWeight: 600 }}>{vol.accountId || "-"}</td>
-                <td style={{ fontSize: "0.85rem" }}>{vol.phone || "-"}</td>
+                <td><span className={`role-badge role-${user.role || "volunteer"}`}>{user.role || "Volunteer"}</span></td>
+                <td>
+                  <span style={{
+                    padding: "0.25rem 0.75rem",
+                    borderRadius: "20px",
+                    fontSize: "0.75rem",
+                    fontWeight: 600,
+                    background: user.isActive !== false ? "#d1fae5" : "#fee2e2",
+                    color: user.isActive !== false ? "#065f46" : "#991b1b"
+                  }}>
+                    {user.isActive !== false ? "Active" : "Disabled"}
+                  </span>
+                </td>
+                <td style={{ fontSize: "0.85rem" }}>{user.phone || "-"}</td>
                 <td>
                   <div className="actions-cell">
-                    <button type="button" className="btn-view" onClick={() => handleEdit(vol)}>Edit</button>
-                    <button type="button" className="btn-toggle-enable disable" onClick={() => handleDelete(vol.id)}>Delete</button>
+                    <button type="button" className="btn-view" onClick={() => handleEdit(user)}>Edit</button>
+                    <button 
+                      type="button" 
+                      className={`btn-toggle-enable ${user.isActive !== false ? "enable" : "disable"}`}
+                      onClick={() => handleToggleStatus(user.id)}
+                    >
+                      {user.isActive !== false ? "Disable" : "Enable"}
+                    </button>
+                    <button type="button" className="btn-toggle-enable disable" onClick={() => handleDelete(user.id)}>Delete</button>
                   </div>
                 </td>
               </tr>
@@ -220,26 +306,47 @@ export default function Users() {
       {showForm && (
         <div className="modal-overlay open">
           <div className="modal">
-            <h3>{editingId ? "Edit" : "Add"} Volunteer</h3>
-            <p>{editingId ? "Update volunteer account details." : "Create a new volunteer account."}</p>
+            <h3>{editingId ? "Edit" : "Add"} User</h3>
+            <p>{editingId ? "Update user account details." : "Create a new user account."}</p>
             <div style={{ display: "grid", gap: "1rem", marginBottom: "1.4rem" }}>
               {[
                 { label: "Name *", key: "name", type: "text", placeholder: "Full name" },
-                { label: "Account ID *", key: "accountId", type: "text", placeholder: "System account ID" },
-                { label: "Email", key: "email", type: "email", placeholder: "Email address" },
+                { label: "Email *", key: "email", type: "email", placeholder: "Email address" },
+                { label: "Role", key: "role", type: "select", options: ["donor", "charity", "volunteer", "admin"] },
                 { label: "Phone", key: "phone", type: "tel", placeholder: "Phone number" },
-              ].map(({ label, key, type, placeholder }) => (
+              ].map(({ label, key, type, placeholder, options }) => (
                 <label key={key} style={{ display: "grid", gap: "0.3rem" }}>
                   <span style={{ fontSize: "0.78rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em", color: "#2c2c2a" }}>{label}</span>
-                  <input
-                    type={type}
-                    value={formData[key]}
-                    onChange={(e) => setFormData({ ...formData, [key]: e.target.value })}
-                    placeholder={placeholder}
-                    style={{ padding: "0.7rem 1rem", fontSize: "0.9rem", border: "1.5px solid rgba(44,44,42,0.12)", borderRadius: "10px", background: "#f9f9f9", outline: "none", fontFamily: "inherit" }}
-                  />
+                  {type === "select" ? (
+                    <select
+                      value={formData[key]}
+                      onChange={(e) => setFormData({ ...formData, [key]: e.target.value })}
+                      style={{ padding: "0.7rem 1rem", fontSize: "0.9rem", border: "1.5px solid rgba(44,44,42,0.12)", borderRadius: "10px", background: "#f9f9f9", outline: "none", fontFamily: "inherit" }}
+                    >
+                      {options.map(opt => (
+                        <option key={opt} value={opt}>{opt.charAt(0).toUpperCase() + opt.slice(1)}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      type={type}
+                      value={formData[key]}
+                      onChange={(e) => setFormData({ ...formData, [key]: e.target.value })}
+                      placeholder={placeholder}
+                      style={{ padding: "0.7rem 1rem", fontSize: "0.9rem", border: "1.5px solid rgba(44,44,42,0.12)", borderRadius: "10px", background: "#f9f9f9", outline: "none", fontFamily: "inherit" }}
+                    />
+                  )}
                 </label>
               ))}
+              <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginTop: "0.5rem" }}>
+                <input
+                  type="checkbox"
+                  checked={formData.isActive}
+                  onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
+                  style={{ width: "18px", height: "18px", cursor: "pointer" }}
+                />
+                <span style={{ fontSize: "0.9rem", fontWeight: 600, color: "#2c2c2a" }}>Active account</span>
+              </label>
             </div>
             <div className="modal-actions">
               <button type="button" className="btn-mc" onClick={() => setShowForm(false)}>Cancel</button>

@@ -1,20 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { useAuthStore } from "../../store/authStore";
 import { api } from "../../services/api";
+import { applyDonationAcceptance, getLocalBrowseDonations } from "../../services/donationStorage";
 import "./charity.css";
-
-const LOCAL_BROWSE_KEY = "charity.browseDonations";
-
-function getLocalBrowseDonations() {
-  try {
-    const raw = localStorage.getItem(LOCAL_BROWSE_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
 
 function getStatusLabel(status) {
   if (typeof status === "string") {
@@ -88,7 +76,14 @@ export default function DonationDetail() {
     setNotice("");
 
     try {
-      const res = await api.post(`/Charity/accept/${id}`);
+      await api.post(`/Charity/accept/${id}`);
+      applyDonationAcceptance({
+        ...donation,
+        id,
+        status: "Accepted",
+        acceptedAt: new Date().toISOString(),
+        acceptedBy: "charity"
+      });
       setNotice("Donation accepted successfully! Redirecting to your accepted donations...");
 
       setTimeout(() => {

@@ -1,31 +1,16 @@
 import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { api } from "../services/api";
+import { getLocalDonations, upsertLocalDonation } from "../services/donationStorage";
 import "./DonationDetails.css";
 
-const LOCAL_DONATIONS_KEY = "donor.localDonations";
-
 const STATUS_STEPS = [
-  { label: "Pending",   desc: "Donation submitted and awaiting review." },
-  { label: "Accepted",  desc: "A charity has accepted this donation." },
-  { label: "Assigned",  desc: "A volunteer has been assigned for pickup." },
+  { label: "Pending", desc: "Donation submitted and awaiting review." },
+  { label: "Accepted", desc: "A charity has accepted this donation." },
+  { label: "Assigned", desc: "A volunteer has been assigned for pickup." },
   { label: "Picked Up", desc: "Volunteer has collected the items." },
   { label: "Delivered", desc: "Donation delivered to the charity." },
 ];
-
-function getLocalDonations() {
-  try {
-    const raw = localStorage.getItem(LOCAL_DONATIONS_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function setLocalDonations(donations) {
-  localStorage.setItem(LOCAL_DONATIONS_KEY, JSON.stringify(donations));
-}
 
 function normalizeStatus(status) {
   if (typeof status === "string") return status;
@@ -49,9 +34,9 @@ function formatDate(value) {
 
 function getStatusClass(status) {
   const s = String(status || "").toLowerCase();
-  if (s === "pending")   return "status-pending";
-  if (s === "accepted")  return "status-accepted";
-  if (s === "assigned")  return "status-assigned";
+  if (s === "pending") return "status-pending";
+  if (s === "accepted") return "status-accepted";
+  if (s === "assigned") return "status-assigned";
   if (s === "picked up") return "status-picked-up";
   if (s === "delivered") return "status-delivered";
   if (s === "cancelled") return "status-cancelled";
@@ -96,20 +81,26 @@ export default function DonationDetails() {
       payload.append("ExpiryDate", editForm.expiryDate);
       payload.append("PickupLocation", editForm.pickupLocation.trim());
       await api.put(`/Donation/${id}`, payload, { headers: { "Content-Type": "multipart/form-data" } });
-      const updated = getLocalDonations().map((item) =>
-        String(item.id) === String(id) ? { ...item, ...editForm } : item
-      );
-      setLocalDonations(updated);
+      upsertLocalDonation({
+        id,
+        ...editForm,
+        status: donation?.status,
+        createdAt: donation?.createdAt,
+        pickupLocation: editForm.pickupLocation.trim()
+      });
       setNotice("Donation updated successfully.");
       setIsEditing(false);
     } catch (err) {
       const localItems = getLocalDonations();
       const existsLocally = localItems.some((item) => String(item.id) === String(id));
       if (existsLocally) {
-        const updated = localItems.map((item) =>
-          String(item.id) === String(id) ? { ...item, ...editForm } : item
-        );
-        setLocalDonations(updated);
+        upsertLocalDonation({
+          id,
+          ...editForm,
+          status: donation?.status,
+          createdAt: donation?.createdAt,
+          pickupLocation: editForm.pickupLocation.trim()
+        });
         setNotice("Update submitted locally (backend unavailable).");
         setIsEditing(false);
       } else {
@@ -129,7 +120,7 @@ export default function DonationDetails() {
       const next = getLocalDonations().map((item) =>
         String(item.id) === String(id) ? { ...item, status: "Cancelled" } : item
       );
-      setLocalDonations(next);
+      localStorage.setItem("donor.localDonations", JSON.stringify(next));
       setNotice("Donation cancelled successfully.");
     } catch (err) {
       const localItems = getLocalDonations();
@@ -138,7 +129,7 @@ export default function DonationDetails() {
         const next = localItems.map((item) =>
           String(item.id) === String(id) ? { ...item, status: "Cancelled" } : item
         );
-        setLocalDonations(next);
+        localStorage.setItem("donor.localDonations", JSON.stringify(next));
         setNotice("Backend cancellation failed — local status marked as Cancelled.");
       } else {
         setNotice(err?.response?.data?.message || err?.response?.data || "Could not cancel this donation.");
