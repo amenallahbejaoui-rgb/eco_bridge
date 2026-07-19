@@ -54,7 +54,7 @@ export default function CreateDonation() {
         payload.append("Image", form.image);
       }
 
-      const response = await api.post("/Donation", payload, {
+      const response = await api.post("/api/donation", payload, {
         headers: {
           "Content-Type": "multipart/form-data"
         }

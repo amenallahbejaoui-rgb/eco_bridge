@@ -26,7 +26,7 @@ export default function Register() {
     setIsSubmitting(true);
 
     try {
-      await api.post("/Auth/register", {
+      await api.post("/api/auth/register", {
         FullName: form.fullName.trim(),
         Email: form.email.trim(),
         Phone: form.phone.trim(),

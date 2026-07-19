@@ -19,7 +19,7 @@ export default function Assignments() {
   const loadVolunteers = async () => {
     setVolunteersLoading(true);
     try {
-      const res = await api.get("/Volunteer");
+      const res = await api.get("/api/volunteer");
       const raw = Array.isArray(res.data) ? res.data : res.data?.value;
       const normalized = Array.isArray(raw)
         ? raw.map((v) => ({
@@ -45,7 +45,7 @@ export default function Assignments() {
     setIsAssigning(true);
     setMessage("");
     try {
-      await api.post(`/Donation/${Number(donationId)}/assign-volunteer`, {
+      await api.post(`/api/donation/${Number(donationId)}/assign`, {
         VolunteerId: Number(selectedVolunteerId),
       });
       setMessage("Volunteer assigned successfully.");

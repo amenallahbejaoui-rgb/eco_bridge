@@ -9,7 +9,7 @@ export default function AdminDashboard() {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const res = await api.get("/admin/stats");
+        const res = await api.get("/api/admin/stats");
         setStats(res.data?.value ?? res.data ?? null);
       } catch (err) {
         const msg = err?.response?.data?.message || err?.response?.data;

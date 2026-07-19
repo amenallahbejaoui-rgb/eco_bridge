@@ -80,7 +80,7 @@ export default function DonationDetails() {
       payload.append("Quantity", editForm.quantity.trim());
       payload.append("ExpiryDate", editForm.expiryDate);
       payload.append("PickupLocation", editForm.pickupLocation.trim());
-      await api.put(`/Donation/${id}`, payload, { headers: { "Content-Type": "multipart/form-data" } });
+      await api.put(`/api/donation/${id}`, payload, { headers: { "Content-Type": "multipart/form-data" } });
       upsertLocalDonation({
         id,
         ...editForm,
@@ -116,7 +116,9 @@ export default function DonationDetails() {
     setIsCancelling(true);
     setNotice("");
     try {
-      await api.delete(`/Donation/${id}`);
+      await api.patch(`/api/donation/${id}/cancel`, {
+        cancellationReason: "Cancelled by donor"
+      });
       const next = getLocalDonations().map((item) =>
         String(item.id) === String(id) ? { ...item, status: "Cancelled" } : item
       );

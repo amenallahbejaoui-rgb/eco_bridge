@@ -76,7 +76,7 @@ export default function DonationDetail() {
     setNotice("");
 
     try {
-      await api.post(`/Charity/accept/${id}`);
+      await api.post(`/api/donation/${id}/accept`);
       applyDonationAcceptance({
         ...donation,
         id,

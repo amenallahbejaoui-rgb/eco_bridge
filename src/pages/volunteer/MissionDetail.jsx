@@ -127,7 +127,7 @@ export default function MissionDetail() {
 
     try {
       // Call backend endpoint to update status
-      const res = await api.put(`/Donation/${id}/status`, {
+      const res = await api.put(`/api/donation/${id}/status`, {
         Status: newStatusCode
       });
 

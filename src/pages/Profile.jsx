@@ -1,15 +1,30 @@
 import { useMemo, useState } from "react";
 import { useAuthStore } from "../store/authStore";
 import { getRoleName } from "../services/authSession";
+import { api } from "../services/api";
+import { getUserKey } from "../services/donationStorage";
 import "./Profile.css";
 
 const LOCAL_PROFILE_AVATAR_KEY = "profile.avatarUrl";
 const LOCAL_PROFILE_PHONE_KEY = "profile.phone";
 const LOCAL_DONATIONS_KEY = "donor.localDonations";
 
+const getUserSpecificKey = (baseKey) => {
+  try {
+    const token = localStorage.getItem("token");
+    if (!token) return baseKey;
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    const userId = payload.sub || payload.nameid || payload.userId || payload.UserId;
+    return userId ? `${baseKey}.${userId}` : baseKey;
+  } catch {
+    return baseKey;
+  }
+};
+
 const readLocalDonations = () => {
   try {
-    const raw = localStorage.getItem(LOCAL_DONATIONS_KEY);
+    const userKey = getUserSpecificKey(LOCAL_DONATIONS_KEY);
+    const raw = localStorage.getItem(userKey);
     const parsed = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -41,9 +56,9 @@ export default function Profile() {
   const [profile, setProfile] = useState({
     fullName: fullName || "",
     email: email || "",
-    phone: localStorage.getItem(LOCAL_PROFILE_PHONE_KEY) || ""
+    phone: localStorage.getItem(getUserSpecificKey(LOCAL_PROFILE_PHONE_KEY)) || ""
   });
-  const [avatarUrl, setAvatarUrl] = useState(localStorage.getItem(LOCAL_PROFILE_AVATAR_KEY) || "");
+  const [avatarUrl, setAvatarUrl] = useState(localStorage.getItem(getUserSpecificKey(LOCAL_PROFILE_AVATAR_KEY)) || "");
   const [history] = useState(() =>
     readLocalDonations().map((d) => ({
       id: d.id,
@@ -75,17 +90,36 @@ export default function Profile() {
     const nextEmail = profile.email.trim();
     const nextPhone = profile.phone.trim();
 
-    localStorage.setItem("fullName", nextFullName);
-    localStorage.setItem("email", nextEmail);
-    localStorage.setItem(LOCAL_PROFILE_PHONE_KEY, nextPhone);
+    try {
+      // Try to update profile via API
+      await api.put("/api/auth/me", {
+        FullName: nextFullName,
+        Email: nextEmail,
+        Phone: nextPhone
+      });
 
-    useAuthStore.setState({
-      fullName: nextFullName,
-      email: nextEmail
-    });
+      // Update auth store
+      useAuthStore.setState({
+        fullName: nextFullName,
+        email: nextEmail
+      });
 
-    setNotice("Profile saved locally in this browser.");
-    setIsSaving(false);
+      setNotice("Profile updated successfully.");
+    } catch (err) {
+      // Fallback to local storage if API fails
+      localStorage.setItem("fullName", nextFullName);
+      localStorage.setItem("email", nextEmail);
+      localStorage.setItem(getUserSpecificKey(LOCAL_PROFILE_PHONE_KEY), nextPhone);
+
+      useAuthStore.setState({
+        fullName: nextFullName,
+        email: nextEmail
+      });
+
+      setNotice("Profile saved locally (backend unavailable).");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleAvatarUpload = async (event) => {
@@ -98,7 +132,7 @@ export default function Profile() {
     try {
       const imageDataUrl = await fileToDataUrl(file);
       setAvatarUrl(imageDataUrl);
-      localStorage.setItem(LOCAL_PROFILE_AVATAR_KEY, imageDataUrl);
+      localStorage.setItem(getUserSpecificKey(LOCAL_PROFILE_AVATAR_KEY), imageDataUrl);
       setNotice("Avatar saved locally in this browser.");
     } catch {
       setNotice("Could not process avatar file.");

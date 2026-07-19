@@ -66,7 +66,7 @@ export default function Users() {
     setIsLoading(true);
     setError("");
     try {
-      const res = await api.get("/Volunteer");
+      const res = await api.get("/api/volunteer");
       const vols = Array.isArray(res.data?.value ?? res.data) ? res.data?.value ?? res.data : [];
       setVolunteers(vols);
       setLocalVolunteers(vols);

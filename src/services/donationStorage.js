@@ -1,10 +1,30 @@
+// Get user-specific storage keys
+function getUserKey(baseKey) {
+    try {
+        const token = localStorage.getItem("token");
+        if (!token) return baseKey;
+        
+        // Simple JWT decode to get user ID
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        const userId = payload.sub || payload.nameid || payload.userId || payload.UserId;
+        
+        if (userId) {
+            return `${baseKey}.${userId}`;
+        }
+        return baseKey;
+    } catch {
+        return baseKey;
+    }
+}
+
 const DONOR_LOCAL_KEY = "donor.localDonations";
 const CHARITY_BROWSE_KEY = "charity.browseDonations";
 const CHARITY_ACCEPTED_KEY = "charity.acceptedDonations";
 
 function readJson(key, fallback = []) {
     try {
-        const raw = localStorage.getItem(key);
+        const userKey = getUserKey(key);
+        const raw = localStorage.getItem(userKey);
         const parsed = raw ? JSON.parse(raw) : fallback;
         return Array.isArray(parsed) ? parsed : fallback;
     } catch {
@@ -13,7 +33,8 @@ function readJson(key, fallback = []) {
 }
 
 function writeJson(key, value) {
-    localStorage.setItem(key, JSON.stringify(value));
+    const userKey = getUserKey(key);
+    localStorage.setItem(userKey, JSON.stringify(value));
 }
 
 export function getLocalDonations() {

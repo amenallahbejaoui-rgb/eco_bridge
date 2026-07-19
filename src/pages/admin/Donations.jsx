@@ -40,7 +40,7 @@ export default function AdminDonations() {
     setLoadingStats(true);
     setError("");
     try {
-      const res = await api.get("/admin/stats");
+      const res = await api.get("/api/admin/stats");
       setStats(res.data?.value ?? res.data ?? null);
     } catch (err) {
       const msg = err?.response?.data?.message || err?.response?.data;
@@ -54,7 +54,7 @@ export default function AdminDonations() {
   const loadDonations = useCallback(async () => {
     setLoadingDonations(true);
     try {
-      const res = await api.get("/admin/donations");
+      const res = await api.get("/api/admin/donations");
       setDonations(Array.isArray(res.data) ? res.data : res.data?.value ?? []);
     } catch {
       setDonations([]);

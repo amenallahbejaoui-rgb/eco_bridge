@@ -3,7 +3,7 @@ import { clearAuthSession, getStoredAuthSession } from "./authSession";
 import { useAuthStore } from "../store/authStore";
 
 export const api = axios.create({
-  baseURL: "http://ecobridge.runasp.net/api"
+  baseURL: "http://ecobridge.runasp.net"
 });
 
 api.interceptors.request.use((config) => {
@@ -28,7 +28,7 @@ const refreshSession = async () => {
 
     refreshPromise = api
       .post(
-        "/Auth/refresh",
+        "/api/auth/refresh-token",
         {
           AccessToken: session.accessToken,
           RefreshToken: session.refreshToken
@@ -55,7 +55,7 @@ api.interceptors.response.use(
       originalRequest &&
       !originalRequest._retry &&
       !originalRequest.skipAuthRefresh &&
-      !String(originalRequest.url ?? "").includes("/Auth/refresh")
+      !String(originalRequest.url ?? "").includes("/api/auth/refresh-token")
     ) {
       originalRequest._retry = true;
 

@@ -21,7 +21,7 @@ export default function Login() {
     setIsSubmitting(true);
 
     try {
-      const res = await api.post("/Auth/login", {
+      const res = await api.post("/api/auth/login", {
         Email: email.trim(),
         Password: password
       });
