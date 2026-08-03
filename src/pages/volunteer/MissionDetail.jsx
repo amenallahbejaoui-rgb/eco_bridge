@@ -209,7 +209,6 @@ export default function MissionDetail() {
           </p>
         </div>
 
-        {/* Maps Section */}
         <section className="volunteer-maps-section">
           <h2 className="volunteer-section-title">Pickup location</h2>
           <div className="volunteer-map-container">
@@ -218,15 +217,20 @@ export default function MissionDetail() {
               width="100%"
               height="300"
               style={{ border: 0, borderRadius: "8px" }}
-              src={`https://www.google.com/maps/embed/v1/place?q=${encodeURIComponent(
-                pickupAddress
-              )}&key=AIzaSyDummyKeyForDemo`}
-              allowFullScreen=""
               loading="lazy"
+              src={`https://maps.google.com/maps?q=${encodeURIComponent(pickupAddress)}&output=embed&z=15`}
+              allowFullScreen=""
               referrerPolicy="no-referrer-when-downgrade"
             />
             <p className="volunteer-map-note">
-              Note: Map is for reference. Please verify the exact address and contact details.
+              <a
+                href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(pickupAddress)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: "#F4A623", fontWeight: 600 }}
+              >
+                Open in OpenStreetMap ↗
+              </a>
             </p>
           </div>
         </section>

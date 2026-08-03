@@ -28,7 +28,7 @@ const refreshSession = async () => {
 
     refreshPromise = api
       .post(
-        "/api/auth/refresh-token",
+        "/api/auth/refresh",
         {
           AccessToken: session.accessToken,
           RefreshToken: session.refreshToken

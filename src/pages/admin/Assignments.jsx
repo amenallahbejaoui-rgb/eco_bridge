@@ -45,7 +45,7 @@ export default function Assignments() {
     setIsAssigning(true);
     setMessage("");
     try {
-      await api.post(`/api/donation/${Number(donationId)}/assign`, {
+      await api.post(`/api/donation/${Number(donationId)}/assign-volunteer`, {
         VolunteerId: Number(selectedVolunteerId),
       });
       setMessage("Volunteer assigned successfully.");

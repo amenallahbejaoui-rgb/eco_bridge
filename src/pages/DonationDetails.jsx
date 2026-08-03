@@ -116,9 +116,7 @@ export default function DonationDetails() {
     setIsCancelling(true);
     setNotice("");
     try {
-      await api.patch(`/api/donation/${id}/cancel`, {
-        cancellationReason: "Cancelled by donor"
-      });
+      await api.delete(`/api/donation/${id}`);
       const next = getLocalDonations().map((item) =>
         String(item.id) === String(id) ? { ...item, status: "Cancelled" } : item
       );

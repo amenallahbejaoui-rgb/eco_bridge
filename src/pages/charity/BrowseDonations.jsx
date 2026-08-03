@@ -174,7 +174,7 @@ export default function BrowseDonations() {
     setIsLoading(true);
     setError("");
     try {
-      const res = await api.get("/api/donation/open");
+      const res = await api.get("/api/charity/pending");
       const pending = res.data?.value ?? res.data ?? [];
       setDonations(Array.isArray(pending) ? pending : []);
       setLocalBrowseDonations(Array.isArray(pending) ? pending : []);

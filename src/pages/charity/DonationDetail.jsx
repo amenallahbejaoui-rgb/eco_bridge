@@ -143,7 +143,6 @@ export default function DonationDetail() {
           </p>
         </div>
 
-        {/* Map Section */}
         <section className="charity-maps-section">
           <h2 className="charity-section-title">Pickup location</h2>
           <div className="charity-map-container">
@@ -152,15 +151,20 @@ export default function DonationDetail() {
               width="100%"
               height="300"
               style={{ border: 0, borderRadius: "8px" }}
-              src={`https://www.google.com/maps/embed/v1/place?q=${encodeURIComponent(
-                pickupAddress
-              )}&key=AIzaSyDummyKeyForDemo`}
-              allowFullScreen=""
               loading="lazy"
+              src={`https://maps.google.com/maps?q=${encodeURIComponent(pickupAddress)}&output=embed&z=15`}
+              allowFullScreen=""
               referrerPolicy="no-referrer-when-downgrade"
             />
             <p className="charity-map-note">
-              Note: Map is for reference. Please verify the exact address and donor contact details.
+              <a
+                href={`https://www.openstreetmap.org/search?query=${encodeURIComponent(pickupAddress)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: "#3B82F6", fontWeight: 600 }}
+              >
+                Open in OpenStreetMap ↗
+              </a>
             </p>
           </div>
         </section>

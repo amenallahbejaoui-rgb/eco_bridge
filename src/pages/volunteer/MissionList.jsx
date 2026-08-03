@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuthStore } from "../../store/authStore";
+import { api } from "../../services/api";
 import "./volunteer.css";
 
 const LOCAL_MISSIONS_KEY = "volunteer.assignedMissions";
@@ -47,15 +48,44 @@ export default function MissionList() {
     loadMissions();
   }, [volunteerId]);
 
-  const loadMissions = () => {
+  const loadMissions = async () => {
     setIsLoading(true);
     setError("");
-    const localMissions = getLocalMissions();
-    setMissions(localMissions);
-    if (localMissions.length === 0) {
-      setError("No missions assigned yet. Check back after admin assigns you donations.");
+    try {
+      const res = await api.get("/api/donation");
+      const all = Array.isArray(res.data?.value ?? res.data)
+        ? (res.data?.value ?? res.data)
+        : [];
+
+      // Filter by assigned volunteer ID if the backend returns it,
+      // otherwise fall back to showing all assigned/in-progress donations
+      const myMissions = all.filter((d) => {
+        const vId =
+          d.volunteerId ?? d.VolunteerId ?? d.volunteer?.id ?? d.volunteer?.accountId;
+        if (vId !== undefined && vId !== null && volunteerId) {
+          return String(vId) === String(volunteerId);
+        }
+        // Fallback: show all assigned-or-later donations
+        const s = typeof d.status === "string" ? d.status : getStatusLabel(d.status);
+        return ["Assigned", "Picked Up", "Delivered"].includes(s);
+      });
+
+      setMissions(myMissions);
+      setLocalMissions(myMissions);
+
+      if (myMissions.length === 0) {
+        setError("No missions assigned yet. Check back after admin assigns you donations.");
+      }
+    } catch {
+      // Offline fallback
+      const local = getLocalMissions();
+      setMissions(local);
+      if (local.length === 0) {
+        setError("No missions assigned yet. Check back after admin assigns you donations.");
+      }
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
 
   const filteredMissions = missions.filter((m) => {

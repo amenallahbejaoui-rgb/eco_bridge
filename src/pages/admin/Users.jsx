@@ -49,7 +49,8 @@ export default function Users() {
   const [filterRole, setFilterRole] = useState("all");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
-  const [formData, setFormData] = useState({ name: "", email: "", role: "donor", phone: "", isActive: true });
+  const [editingApiId, setEditingApiId] = useState(null); // accountId from backend
+  const [formData, setFormData] = useState({ name: "", email: "", role: "volunteer", phone: "", password: "", isActive: true });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -83,17 +84,20 @@ export default function Users() {
 
   const handleAddNew = () => {
     setEditingId(null);
-    setFormData({ name: "", email: "", role: "donor", phone: "", isActive: true });
+    setEditingApiId(null);
+    setFormData({ name: "", email: "", role: "volunteer", phone: "", password: "", isActive: true });
     setShowForm(true);
   };
 
   const handleEdit = (user) => {
     setEditingId(user.id);
+    setEditingApiId(user.accountId ?? null);
     setFormData({ 
-      name: user.name || "", 
+      name: user.fullName || user.name || "", 
       email: user.email || "", 
-      role: user.role || "donor", 
+      role: user.role || "volunteer", 
       phone: user.phone || "", 
+      password: "",
       isActive: user.isActive !== false 
     });
     setShowForm(true);
@@ -104,49 +108,89 @@ export default function Users() {
       setError("Name and email are required.");
       return;
     }
+    if (!editingId && !formData.password.trim()) {
+      setError("Password is required when creating a new user.");
+      return;
+    }
     setIsSubmitting(true);
     setError("");
-    
+
+    const roleIdMap = { donor: 2, charity: 3, volunteer: 4, admin: 1 };
+
     try {
       if (editingId) {
+        // Try API update if we have the backend accountId
+        if (editingApiId) {
+          await api.put(`/api/volunteer/${editingApiId}`, {
+            FullName: formData.name.trim(),
+            Email: formData.email.trim(),
+            Phone: formData.phone.trim()
+          });
+        }
         const updated = users.map((u) => u.id === editingId ? { ...u, ...formData } : u);
         setUsers(updated);
         setLocalUsers(updated);
+        // Reload volunteers from backend to reflect changes
+        await loadVolunteers();
       } else {
-        const newUser = {
-          id: Date.now(),
-          ...formData,
-          createdAt: new Date().toISOString()
-        };
-        const updated = [newUser, ...users];
-        setUsers(updated);
-        setLocalUsers(updated);
+        // Create via register endpoint
+        await api.post("/api/auth/register", {
+          FullName: formData.name.trim(),
+          Email: formData.email.trim(),
+          Phone: formData.phone.trim(),
+          Password: formData.password.trim(),
+          RoleId: roleIdMap[formData.role] ?? 4
+        });
+        // Reload volunteers to show newly created user
+        await loadVolunteers();
       }
       setShowForm(false);
-      setFormData({ name: "", email: "", role: "donor", phone: "", isActive: true });
+      setFormData({ name: "", email: "", role: "volunteer", phone: "", password: "", isActive: true });
+      setEditingApiId(null);
     } catch (err) {
-      setError("Failed to save user: " + (err?.message || "Unknown error"));
+      const msg = err?.response?.data?.message || err?.response?.data?.Message || err?.response?.data || err?.message || "Unknown error";
+      setError("Failed to save user: " + (typeof msg === "string" ? msg : JSON.stringify(msg)));
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleDelete = async (userId) => {
+  const handleDelete = async (user) => {
     if (!window.confirm("Are you sure you want to delete this user?")) return;
-    const updated = users.filter((u) => u.id !== userId);
-    setUsers(updated);
-    setLocalUsers(updated);
+    try {
+      const apiId = user.accountId ?? null;
+      if (apiId) {
+        await api.delete(`/api/volunteer/${apiId}`);
+        await loadVolunteers();
+      } else {
+        const updated = users.filter((u) => u.id !== user.id);
+        setUsers(updated);
+        setLocalUsers(updated);
+      }
+    } catch (err) {
+      const msg = err?.response?.data?.message || err?.response?.data?.Message || err?.response?.data || err?.message;
+      setError("Delete failed: " + (typeof msg === "string" ? msg : "Unknown error"));
+    }
   };
 
   const handleToggleStatus = async (userId) => {
-    const updated = users.map((u) => 
+    const updated = users.map((u) =>
       u.id === userId ? { ...u, isActive: !u.isActive } : u
     );
     setUsers(updated);
     setLocalUsers(updated);
   };
 
-  const allUsers = [...users, ...volunteers.map(v => ({ ...v, role: "volunteer", isActive: true }))];
+  const allUsers = [
+    ...users,
+    ...volunteers.map(v => ({
+      ...v,
+      id: v.accountId ?? v.id,
+      name: v.fullName || v.name || "Unknown",
+      role: "volunteer",
+      isActive: true
+    }))
+  ];
   
   const filteredUsers = allUsers.filter((u) => {
     const q = search.trim().toLowerCase();
@@ -285,7 +329,7 @@ export default function Users() {
                 <td style={{ fontSize: "0.85rem" }}>{user.phone || "-"}</td>
                 <td>
                   <div className="actions-cell">
-                    <button type="button" className="btn-view" onClick={() => handleEdit(user)}>Edit</button>
+                    <button type="button" className="btn-view" onClick={() => handleEdit(user)} disabled={isLoading}>Edit</button>
                     <button 
                       type="button" 
                       className={`btn-toggle-enable ${user.isActive !== false ? "enable" : "disable"}`}
@@ -293,7 +337,7 @@ export default function Users() {
                     >
                       {user.isActive !== false ? "Disable" : "Enable"}
                     </button>
-                    <button type="button" className="btn-toggle-enable disable" onClick={() => handleDelete(user.id)}>Delete</button>
+                    <button type="button" className="btn-toggle-enable disable" onClick={() => handleDelete(user)}>Delete</button>
                   </div>
                 </td>
               </tr>
@@ -314,6 +358,7 @@ export default function Users() {
                 { label: "Email *", key: "email", type: "email", placeholder: "Email address" },
                 { label: "Role", key: "role", type: "select", options: ["donor", "charity", "volunteer", "admin"] },
                 { label: "Phone", key: "phone", type: "tel", placeholder: "Phone number" },
+                ...(editingId ? [] : [{ label: "Password *", key: "password", type: "password", placeholder: "Initial password" }]),
               ].map(({ label, key, type, placeholder, options }) => (
                 <label key={key} style={{ display: "grid", gap: "0.3rem" }}>
                   <span style={{ fontSize: "0.78rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em", color: "#2c2c2a" }}>{label}</span>
